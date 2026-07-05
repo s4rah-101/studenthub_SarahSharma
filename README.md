@@ -194,6 +194,9 @@ Example:
 <img width="2842" height="1464" alt="Website_page3" src="https://github.com/user-attachments/assets/0ea1d96c-55d5-4006-bbfb-787a204c54d1" />
 <img width="2842" height="1460" alt="Website_page4" src="https://github.com/user-attachments/assets/6e0bc3ca-4c3e-4619-b893-c82b868407f9" />
 <img width="2838" height="1454" alt="Website_page5" src="https://github.com/user-attachments/assets/0e5ae2c9-f3d5-4400-9b8f-af660cfdb703" />
+<img width="2880" height="1800" alt="image" src="https://github.com/user-attachments/assets/58ebddc0-5349-472b-add4-e8820dcabcd5" />
+<img width="2880" height="1800" alt="image" src="https://github.com/user-attachments/assets/2f77b91f-1485-4da0-9dc8-4fdac0d51631" />
+
 
 
 
