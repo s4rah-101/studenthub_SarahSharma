@@ -35,6 +35,16 @@
     --expense: #C2412F;
     --expense-soft: #F7DDD6;
     --danger: #B83A2A;
+    /* Chart marks (checked for colour-blind separation on this surface) */
+    --chart-income: #0F7148;
+    --chart-expense: #E86A4F;
+    --chart-focus: #257DE0;
+    --chart-grid: #ECE6DA;
+    --heat-0: #EEE8DC;
+    --heat-1: #C9E2C8;
+    --heat-2: #8CC596;
+    --heat-3: #4C9C6A;
+    --heat-4: #1C6E45;
 }
 
 .dark {
@@ -53,6 +63,15 @@
     --expense: #F2836F;
     --expense-soft: #432722;
     --danger: #F2836F;
+    --chart-income: #4AAD7F;
+    --chart-expense: #C94630;
+    --chart-focus: #338CED;
+    --chart-grid: #302D29;
+    --heat-0: #2C2925;
+    --heat-1: #1F4A33;
+    --heat-2: #2C6E49;
+    --heat-3: #3F9466;
+    --heat-4: #63BE8A;
 }
 
 /* Tailwind tokens point at the variables above, so every
