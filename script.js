@@ -7,7 +7,8 @@
 //   4. Dashboard: tasks, notes, stats, progress
 //   5. Pomodoro timer
 //   6. Habit tracker
-//   7. GSAP animations (only if GSAP loaded)
+//   7. Quick links
+//   8. GSAP animations (only if GSAP loaded)
 // =====================================================
 
 const hasGSAP = typeof window.gsap !== "undefined";
@@ -862,6 +863,131 @@ document.addEventListener("visibilitychange", () => {
 
 rollHabitDay();
 renderHabits();
+
+
+// =====================================================
+// QUICK LINKS
+// Save a name + web address as a bookmark card. Cards open
+// in a new tab and can be deleted. Saved as a list in
+// localStorage, like tasks and notes.
+// =====================================================
+
+const LINK_KEY = "studenthub_links";
+const LINK_COLORS = ["bg-sky", "bg-butter", "bg-sage", "bg-lilac"];
+
+// Skip anything in storage that isn't a valid saved link
+let links = load(LINK_KEY).filter(link => link && typeof link.name === "string" && normalizeUrl(String(link.url)));
+
+const linkForm = document.getElementById("linkForm");
+const linkName = document.getElementById("linkName");
+const linkUrl = document.getElementById("linkUrl");
+const linkError = document.getElementById("linkError");
+const linkList = document.getElementById("linkList");
+
+// Turns what the user typed into a safe web address, or null.
+// "github.com" becomes "https://github.com/". Only http(s) is allowed,
+// so things like "javascript:..." can never be saved as a link.
+function normalizeUrl(raw) {
+    let value = raw.trim();
+    if (!value) return null;
+
+    if (!/^https?:\/\//i.test(value)) {
+        if (/^[a-z][a-z0-9+.-]*:(?!\d)/i.test(value)) return null; // some other scheme
+        value = "https://" + value;
+    }
+
+    try {
+        const url = new URL(value);
+        const validHost = url.hostname === "localhost" || url.hostname.includes(".");
+        return (url.protocol === "http:" || url.protocol === "https:") && validHost ? url.href : null;
+    } catch {
+        return null;
+    }
+}
+
+function showLinkError(message, field) {
+    linkError.textContent = message;
+    if (animate) gsap.fromTo(field, { x: -8 }, { x: 0, duration: 0.4, ease: "elastic.out(1, 0.3)" });
+    field.focus();
+}
+
+function renderLinks(newLinkId) {
+    linkList.innerHTML = "";
+
+    if (links.length === 0) {
+        linkList.appendChild(createElement("li", "empty-message mt-0", "No links yet. Save the sites you open every day."));
+    }
+
+    links.forEach((link, index) => {
+        const li = createElement("li",
+            "group flex items-center gap-2 rounded-xl border border-line py-2 pr-2 pl-2.5 transition hover:border-muted");
+
+        const anchor = createElement("a", "flex min-w-0 flex-1 items-center gap-3");
+        anchor.href = link.url;
+        anchor.target = "_blank";
+        anchor.rel = "noopener noreferrer";
+
+        const letter = createElement("span",
+            "grid size-9 shrink-0 place-items-center rounded-lg font-display text-lg font-semibold text-coal " +
+            LINK_COLORS[index % LINK_COLORS.length],
+            link.name.charAt(0).toUpperCase());
+
+        const text = createElement("span", "min-w-0 flex-1");
+        text.append(
+            createElement("span", "block truncate font-medium", link.name),
+            createElement("span", "block truncate text-sm text-muted", new URL(link.url).hostname.replace(/^www\./, ""))
+        );
+
+        const external = svgIcon("M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
+            "size-4 shrink-0 opacity-0 transition group-hover:opacity-50");
+
+        anchor.append(letter, text, external);
+
+        const deleteBtn = createElement("button", "icon-btn");
+        deleteBtn.type = "button";
+        deleteBtn.setAttribute("aria-label", "Delete link: " + link.name);
+        deleteBtn.appendChild(svgIcon("M6 6l12 12M18 6 6 18"));
+        deleteBtn.addEventListener("click", () => {
+            removeWithAnimation(li, () => {
+                links = links.filter(l => l.id !== link.id);
+                save(LINK_KEY, links);
+                renderLinks();
+                showToast("Link deleted");
+            });
+        });
+
+        li.append(anchor, deleteBtn);
+        linkList.appendChild(li);
+
+        if (animate && link.id === newLinkId) {
+            gsap.from(li, { y: -10, opacity: 0, duration: 0.4, ease: "power2.out" });
+        }
+    });
+}
+
+linkForm.addEventListener("submit", event => {
+    event.preventDefault();
+
+    const name = linkName.value.trim();
+    const url = normalizeUrl(linkUrl.value);
+
+    if (!name) return showLinkError("Give the link a name.", linkName);
+    if (!url) return showLinkError("That doesn't look like a web address, e.g. github.com", linkUrl);
+
+    const link = { id: newId(), name, url };
+    links.unshift(link);
+    save(LINK_KEY, links);
+
+    linkForm.reset();
+    linkError.textContent = "";
+    renderLinks(link.id);
+    showToast("Link saved");
+});
+
+// Clear the error as soon as the user starts fixing it
+[linkName, linkUrl].forEach(field => field.addEventListener("input", () => { linkError.textContent = ""; }));
+
+renderLinks();
 
 
 // =====================================================

@@ -446,6 +446,29 @@
 
                 </div>
 
+                <!-- Quick Links -->
+                <div class="panel" id="links">
+
+                    <h2 class="panel-title">Quick Links</h2>
+
+                    <form id="linkForm" class="flex flex-col gap-2.5" novalidate>
+                        <label for="linkName" class="sr-only">Link name</label>
+                        <input id="linkName" type="text" placeholder="Name, e.g. College portal" class="field h-[46px] py-2.5"
+                            maxlength="40" autocomplete="off">
+
+                        <label for="linkUrl" class="sr-only">Link address</label>
+                        <input id="linkUrl" type="url" inputmode="url" placeholder="Address, e.g. github.com" class="field h-[46px] py-2.5"
+                            maxlength="300" autocomplete="off">
+
+                        <button id="addLinkBtn" type="submit" class="btn-dark h-[46px]">Save Link</button>
+                    </form>
+
+                    <p id="linkError" class="mt-2 text-sm text-accent empty:hidden" role="alert"></p>
+
+                    <ul id="linkList" class="mt-5 flex flex-col gap-2"></ul>
+
+                </div>
+
             </div>
 
         </div>
