@@ -43,11 +43,11 @@ function createElement(tag, className, text) {
 }
 
 // Small line icon built with DOM methods (no innerHTML)
-function svgIcon(pathData) {
+function svgIcon(pathData, sizeClass = "size-4") {
     const ns = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(ns, "svg");
     svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("class", "ico");
+    svg.setAttribute("class", "ico " + sizeClass);
     svg.setAttribute("aria-hidden", "true");
     const path = document.createElementNS(ns, "path");
     path.setAttribute("d", pathData);
@@ -63,8 +63,8 @@ function newId() {
 const toastContainer = document.getElementById("toastContainer");
 
 function showToast(message) {
-    const toast = createElement("div", "toast");
-    toast.append(createElement("span", "toast-dot"), createElement("span", "", message));
+    const toast = createElement("div", "flex items-center gap-2.5 rounded-xl bg-ink px-[18px] py-3 text-[.95rem] text-paper shadow-soft");
+    toast.append(createElement("span", "size-[7px] rounded-full bg-accent"), createElement("span", "", message));
     toastContainer.appendChild(toast);
 
     // Keep at most 3 toasts on screen
@@ -270,11 +270,14 @@ function renderTasks(newTaskId) {
     }
 
     list.forEach(task => {
-        const li = createElement("li", "task-item" + (task.completed ? " is-done" : ""));
-        const label = createElement("label");
+        const li = createElement("li",
+            "task-item flex items-center justify-between gap-2.5 overflow-hidden border-b border-dashed border-line px-1 py-3" +
+            (task.completed ? " is-done" : ""));
+        const label = createElement("label", "flex cursor-pointer items-center gap-3 [overflow-wrap:anywhere]");
 
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
+        checkbox.className = "size-[19px] shrink-0 cursor-pointer accent-accent";
         checkbox.checked = task.completed;
         checkbox.addEventListener("change", () => {
             task.completed = checkbox.checked;
@@ -289,9 +292,9 @@ function renderTasks(newTaskId) {
             renderTasksAfter(li);
         });
 
-        const text = createElement("span", "task-text", task.text);
+        const text = createElement("span", "task-text transition-colors", task.text);
 
-        const deleteBtn = createElement("button", "delete-btn icon-btn");
+        const deleteBtn = createElement("button", "icon-btn");
         deleteBtn.appendChild(svgIcon("M6 6l12 12M18 6 6 18"));
         deleteBtn.type = "button";
         deleteBtn.setAttribute("aria-label", "Delete task: " + task.text);
@@ -367,6 +370,9 @@ filterButtons.forEach(button => {
 
 // ---------- Notes ----------
 
+const NOTE_COLORS = ["bg-butter", "bg-sage", "bg-sky", "bg-lilac"];
+const NOTE_BUTTON = "rounded-lg border border-coal/25 px-2.5 py-1 text-[.82rem] font-medium text-coal transition hover:border-coal/50 hover:bg-white/50";
+
 function renderNotes(newNoteId) {
     notesContainer.innerHTML = "";
 
@@ -375,14 +381,17 @@ function renderNotes(newNoteId) {
     }
 
     notes.forEach((note, index) => {
-        const card = createElement("div", "note-card note-color-" + (index % 4));
-        const buttons = createElement("div", "note-buttons");
+        const card = createElement("div",
+            "note-card tape-sm relative rounded-sm px-4 pt-[22px] pb-3.5 text-coal shadow-[0_6px_14px_-8px_rgba(35,32,28,.35)] " +
+            "[overflow-wrap:anywhere] transition duration-300 odd:-rotate-1 even:rotate-1 hover:-translate-y-0.5 hover:rotate-0 " +
+            NOTE_COLORS[index % NOTE_COLORS.length]);
+        const buttons = createElement("div", "mt-3 flex gap-1.5");
 
-        const editBtn = createElement("button", "edit-btn", "Edit");
+        const editBtn = createElement("button", NOTE_BUTTON, "Edit");
         editBtn.type = "button";
         editBtn.addEventListener("click", () => startEditing(note));
 
-        const deleteBtn = createElement("button", "delete-btn", "Delete");
+        const deleteBtn = createElement("button", NOTE_BUTTON, "Delete");
         deleteBtn.type = "button";
         deleteBtn.addEventListener("click", () => {
             const finish = () => {
@@ -402,8 +411,8 @@ function renderNotes(newNoteId) {
 
         buttons.append(editBtn, deleteBtn);
         card.append(
-            createElement("h3", "", note.title),
-            createElement("p", "", note.body),
+            createElement("h3", "mb-1 text-lg font-semibold", note.title),
+            createElement("p", "text-[.93rem] whitespace-pre-wrap opacity-85", note.body),
             buttons
         );
         notesContainer.appendChild(card);
@@ -480,7 +489,7 @@ function showToday() {
 
     const line = document.getElementById("todayLine");
     line.textContent = date + " · ";
-    line.appendChild(createElement("strong", "", greeting));
+    line.appendChild(createElement("strong", "font-medium text-accent", greeting));
 }
 
 showToday();
@@ -513,7 +522,7 @@ if (!animate || !window.ScrollTrigger) {
         .from(".hero-text", { y: 16, opacity: 0, duration: 0.6 }, "-=0.4")
         .from(".hero-buttons > *", { y: 16, opacity: 0, duration: 0.5, stagger: 0.08 }, "-=0.4")
         .from(".dashboard-preview", { y: 30, opacity: 0, duration: 0.8 }, "-=0.7")
-        .from(".mini-bar span", { width: 0, duration: 0.9, stagger: 0.08, ease: "power2.out" }, "-=0.3")
+        .from(".mini-fill", { width: 0, duration: 0.9, stagger: 0.08, ease: "power2.out" }, "-=0.3")
         .from(".margin-note", { opacity: 0, x: -10, duration: 0.6 }, "-=0.4");
 
     // Hand-drawn underline draws itself in, like a pen stroke

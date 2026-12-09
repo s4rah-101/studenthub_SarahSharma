@@ -13,123 +13,246 @@
         href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap"
         rel="stylesheet">
 
+    <!-- Theme colours, notebook background and decorative bits -->
     <link rel="stylesheet" href="style.css">
+
+    <!-- Tailwind CSS (v4, CDN build) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <style type="text/tailwindcss">
+        /* Dark mode follows the "dark" class that script.js puts on <body> */
+        @custom-variant dark (&:where(.dark, .dark *));
+
+        /* Design tokens. Colours point at CSS variables from style.css,
+           so they switch automatically between light and dark mode. */
+        @theme inline {
+            --font-sans: "DM Sans", system-ui, sans-serif;
+            --font-display: "Fraunces", Georgia, serif;
+
+            --color-paper: var(--bg);
+            --color-surface: var(--surface);
+            --color-ink: var(--text);
+            --color-muted: var(--muted);
+            --color-line: var(--line);
+            --color-accent: var(--accent);
+            --color-accent-soft: var(--accent-soft);
+
+            /* Stationery pastels (same in both themes) */
+            --color-butter: #F7E3A1;
+            --color-sage: #CFE0C3;
+            --color-sky: #CFE0F1;
+            --color-lilac: #E3DAF2;
+            --color-coal: #23201C;
+
+            --shadow-soft: var(--shadow);
+            --shadow-soft-lg: var(--shadow-hover);
+        }
+
+        @layer base {
+            h1, h2, h3, h4 {
+                font-family: var(--font-display);
+                letter-spacing: -0.015em;
+            }
+
+            button:not(:disabled) {
+                cursor: pointer;
+            }
+        }
+
+        /* Reusable pieces built from Tailwind utilities */
+        @layer components {
+            .eyebrow {
+                @apply mb-3.5 inline-flex items-center gap-2.5 text-[.95rem] font-medium text-accent;
+            }
+
+            .eyebrow::before {
+                content: "";
+                @apply h-0.5 w-[22px] rounded bg-current;
+            }
+
+            .section-title {
+                @apply font-display text-[clamp(2rem,4vw,3rem)] leading-tight font-semibold text-ink;
+            }
+
+            .btn-primary {
+                @apply inline-flex items-center justify-center gap-2.5 rounded-xl bg-ink px-6 py-3.5 font-medium text-paper shadow-[3px_3px_0_var(--color-accent)] transition hover:-translate-x-px hover:-translate-y-px hover:shadow-[5px_5px_0_var(--color-accent)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0_var(--color-accent)];
+            }
+
+            .btn-secondary {
+                @apply inline-flex items-center justify-center rounded-xl border border-line bg-surface px-6 py-3.5 font-medium text-ink transition hover:border-muted;
+            }
+
+            .btn-dark {
+                @apply h-[50px] rounded-xl bg-ink px-5 text-[15px] font-medium whitespace-nowrap text-paper transition hover:bg-accent hover:text-white active:translate-y-px disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-ink disabled:hover:text-paper;
+            }
+
+            .btn-ghost {
+                @apply h-[50px] rounded-xl border border-line px-[18px] text-[15px] font-medium text-ink transition hover:border-muted disabled:cursor-not-allowed disabled:opacity-40;
+            }
+
+            .field {
+                @apply block w-full rounded-xl border border-line bg-paper px-4 py-3.5 text-base text-ink transition outline-none placeholder:text-muted/75 focus:border-accent focus:ring-[3px] focus:ring-accent-soft;
+            }
+
+            .panel {
+                @apply flex flex-col rounded-[18px] border border-line bg-surface p-[22px] text-left sm:p-[30px];
+            }
+
+            .panel-title {
+                @apply mb-5 font-display text-[1.6rem] font-semibold text-ink;
+            }
+
+            .pill {
+                @apply rounded-full border border-line px-3.5 py-1.5 text-[.88rem] font-medium text-muted transition hover:text-ink;
+            }
+
+            .pill.active {
+                @apply border-ink bg-ink text-paper hover:text-paper;
+            }
+
+            .icon-btn {
+                @apply grid size-[30px] shrink-0 place-items-center rounded-lg text-muted opacity-60 transition hover:bg-accent-soft hover:text-accent hover:opacity-100;
+            }
+
+            .empty-message {
+                @apply col-span-full mt-5 list-none rounded-xl border border-dashed border-line p-5 text-center text-muted;
+            }
+
+            .nav-link {
+                @apply relative block rounded-lg px-3.5 py-3 text-muted transition-colors hover:bg-paper hover:text-ink md:py-2;
+            }
+
+            .nav-link.active-link {
+                @apply text-ink max-md:bg-paper;
+            }
+
+            .nav-link.active-link::after {
+                content: "";
+                @apply absolute inset-x-3.5 bottom-[3px] h-0.5 rounded bg-accent max-md:hidden;
+            }
+        }
+    </style>
 </head>
 
-<body>
+<body class="overflow-x-hidden bg-paper font-sans leading-relaxed text-ink antialiased transition-colors duration-500">
 
     <!-- Navbar -->
-    <nav class="navbar" aria-label="Main navigation">
+    <nav class="navbar fixed inset-x-0 top-2.5 z-50 mx-auto flex w-[94%] max-w-6xl flex-wrap items-center justify-between rounded-2xl border border-line bg-surface/90 py-2 pr-2 pl-3.5 backdrop-blur-md transition-[translate,box-shadow] duration-500 md:top-3.5 md:w-[92%] md:flex-nowrap md:gap-5 md:py-2.5 md:pr-2.5 md:pl-5 [&.nav-hidden]:-translate-y-[170%] [&.scrolled]:shadow-soft"
+        aria-label="Main navigation">
 
-        <a href="#home" class="logo">
-            <span class="logo-mark" aria-hidden="true"></span> StudentHub
+        <a href="#home" class="flex items-center gap-2 font-display text-xl font-semibold whitespace-nowrap text-ink md:text-[1.35rem]">
+            <span class="size-3 rounded-full bg-accent shadow-[5px_-5px_0_-1px_var(--color-butter)]" aria-hidden="true"></span> StudentHub
         </a>
 
-        <ul class="nav-links" id="navLinks">
-            <li><a href="#home">Home</a></li>
-            <li><a href="#dashboard">Dashboard</a></li>
-            <li><a href="#features">Features</a></li>
-            <li><a href="#testimonials">Reviews</a></li>
-            <li><a href="#about">About</a></li>
+        <ul class="nav-links order-3 hidden w-full flex-col gap-0.5 pt-2.5 md:order-none md:flex md:w-auto md:flex-row md:pt-0 [.menu-open_&]:flex"
+            id="navLinks">
+            <li><a class="nav-link" href="#home">Home</a></li>
+            <li><a class="nav-link" href="#dashboard">Dashboard</a></li>
+            <li><a class="nav-link" href="#features">Features</a></li>
+            <li><a class="nav-link" href="#testimonials">Reviews</a></li>
+            <li><a class="nav-link" href="#about">About</a></li>
         </ul>
 
-        <div class="nav-actions">
-            <button id="themeToggle" class="theme-btn" type="button" aria-label="Toggle dark mode">
-                <span class="theme-icon"><svg class="ico icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="ico icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></span>
+        <div class="flex items-center gap-2">
+            <button id="themeToggle" class="grid size-[42px] place-items-center rounded-xl border border-line text-ink transition hover:bg-paper"
+                type="button" aria-label="Toggle dark mode">
+                <span class="theme-icon grid place-items-center">
+                    <svg class="ico size-[19px] dark:hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+                    <svg class="ico hidden size-[19px] dark:block" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+                </span>
             </button>
 
-            <a href="#dashboard" class="nav-btn">
+            <a href="#dashboard" class="hidden rounded-xl bg-ink px-[18px] py-2.5 font-medium whitespace-nowrap text-paper transition hover:bg-accent hover:text-white md:inline-block">
                 Get Started
             </a>
 
-            <button id="menuToggle" class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false"
-                aria-controls="navLinks">
-                <span></span>
-                <span></span>
-                <span></span>
+            <button id="menuToggle" class="menu-btn flex size-[42px] flex-col items-center justify-center gap-[5px] rounded-xl border border-line md:hidden"
+                type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+                <span class="block h-0.5 w-[18px] rounded bg-ink"></span>
+                <span class="block h-0.5 w-[18px] rounded bg-ink"></span>
+                <span class="block h-0.5 w-[18px] rounded bg-ink"></span>
             </button>
         </div>
 
     </nav>
 
     <!-- Hero -->
-    <section class="hero" id="home">
+    <section id="home"
+        class="hero relative mx-auto grid max-w-[1320px] items-center gap-12 px-[6%] pt-[120px] pb-[70px] text-center md:pt-[150px] lg:min-h-screen lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:px-[8%] lg:pt-[140px] lg:pb-[90px] lg:text-left">
 
-        <div class="hero-content">
+        <div class="hero-content min-w-0">
 
-            <span class="badge">
-                <span class="badge-dot"></span> made by a student, for students
+            <span class="badge inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm text-muted">
+                <span class="size-[7px] rounded-full bg-[#5FA55A]"></span> made by a student, for students
             </span>
 
-            <h1 class="hero-title">
-                <span class="line">Organize your <svg class="doodle-spark draw" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 V14 M20 26 V36 M4 20 H14 M26 20 H36 M9 9 L14 14 M26 26 L31 31" /></svg></span>
-                <span class="line">
-                    <span class="scribble">student life
-                        <svg class="underline" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true">
+            <h1 class="hero-title mt-[22px] font-display text-[clamp(2.3rem,10vw,3.2rem)] leading-[1.08] font-semibold text-ink md:text-[clamp(2.6rem,5.4vw,4.6rem)]">
+                <span class="line block">Organize your <svg class="doodle draw inline-block size-[.5em] fill-none stroke-accent stroke-3 align-[.55em]" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 V14 M20 26 V36 M4 20 H14 M26 20 H36 M9 9 L14 14 M26 26 L31 31" /></svg></span>
+                <span class="line block">
+                    <span class="relative inline-block font-medium italic">student life
+                        <svg class="underline doodle pointer-events-none absolute -bottom-[.12em] -left-[2%] h-[.32em] w-[104%] overflow-visible fill-none stroke-accent stroke-5"
+                            viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true">
                             <path d="M4 14 C 60 6, 120 4, 180 9 S 270 15, 296 7" />
                         </svg>
                     </span>
                 </span>
-                <span class="line">in one place.</span>
+                <span class="line block">in one place.</span>
             </h1>
 
-            <p class="hero-text">
+            <p class="hero-text mx-auto mt-[22px] max-w-[500px] text-[1.1rem] leading-[1.7] text-muted lg:mx-0">
                 Track assignments, manage schedules, monitor goals,
                 and stay productive with your personal academic
                 command center.
             </p>
 
-            <div class="hero-buttons">
-
-                <a href="#dashboard" class="primary-btn">
-                    Get Started <span class="arrow">→</span>
+            <div class="hero-buttons mt-8 flex flex-col items-center gap-3.5 sm:flex-row sm:justify-center lg:justify-start">
+                <a href="#dashboard" class="btn-primary group w-full max-w-[300px] sm:w-auto">
+                    Get Started <span class="transition-transform group-hover:translate-x-1">→</span>
                 </a>
-
-                <a href="#features" class="secondary-btn">
+                <a href="#features" class="btn-secondary w-full max-w-[300px] sm:w-auto">
                     Learn More
                 </a>
-
             </div>
 
         </div>
 
-        <!-- Dashboard Preview -->
+        <!-- Dashboard preview: a little stack of index cards -->
+        <div class="dashboard-preview tape relative mx-auto grid w-full max-w-[540px] min-w-0 grid-cols-2 gap-2.5 rounded-[20px] border border-line bg-surface p-3.5 text-left shadow-soft sm:gap-4 sm:p-[22px] md:rotate-[1.5deg] lg:max-w-none">
 
-        <div class="dashboard-preview">
-
-            <div class="card">
-                <span class="card-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H19v14H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H19v-3"/><path d="M8.5 8h6"/></svg></span>
-                <h4>Assignments</h4>
-                <p>12 Pending Tasks</p>
-                <div class="mini-bar"><span style="--w:60%"></span></div>
+            <div class="flex min-h-[120px] flex-col justify-center gap-0.5 rounded-xl bg-sage p-3.5 text-coal sm:min-h-[140px] sm:p-[18px]">
+                <svg class="ico mb-2 size-[22px]" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H19v14H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H19v-3"/><path d="M8.5 8h6"/></svg>
+                <h4 class="text-base font-semibold sm:text-lg">Assignments</h4>
+                <p class="text-[.88rem] opacity-75">12 Pending Tasks</p>
+                <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-coal/10"><span class="mini-fill block h-full w-[60%] rounded-full bg-coal"></span></div>
             </div>
 
-            <div class="card">
-                <span class="card-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
-                <h4>Attendance</h4>
-                <p>92% This Semester</p>
-                <div class="mini-bar"><span style="--w:92%"></span></div>
+            <div class="flex min-h-[120px] flex-col justify-center gap-0.5 rounded-xl bg-butter p-3.5 text-coal sm:min-h-[140px] sm:p-[18px]">
+                <svg class="ico mb-2 size-[22px]" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+                <h4 class="text-base font-semibold sm:text-lg">Attendance</h4>
+                <p class="text-[.88rem] opacity-75">92% This Semester</p>
+                <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-coal/10"><span class="mini-fill block h-full w-[92%] rounded-full bg-coal"></span></div>
             </div>
 
-            <div class="card">
-                <span class="card-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/></svg></span>
-                <h4>Goals</h4>
-                <p>7 Active Goals</p>
-                <div class="mini-bar"><span style="--w:45%"></span></div>
+            <div class="flex min-h-[120px] flex-col justify-center gap-0.5 rounded-xl bg-sky p-3.5 text-coal sm:min-h-[140px] sm:p-[18px]">
+                <svg class="ico mb-2 size-[22px]" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/></svg>
+                <h4 class="text-base font-semibold sm:text-lg">Goals</h4>
+                <p class="text-[.88rem] opacity-75">7 Active Goals</p>
+                <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-coal/10"><span class="mini-fill block h-full w-[45%] rounded-full bg-coal"></span></div>
             </div>
 
-            <div class="card">
-                <span class="card-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg></span>
-                <h4>Productivity</h4>
-                <p>84% Weekly Score</p>
-                <div class="mini-bar"><span style="--w:84%"></span></div>
+            <div class="flex min-h-[120px] flex-col justify-center gap-0.5 rounded-xl bg-lilac p-3.5 text-coal sm:min-h-[140px] sm:p-[18px]">
+                <svg class="ico mb-2 size-[22px]" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg>
+                <h4 class="text-base font-semibold sm:text-lg">Productivity</h4>
+                <p class="text-[.88rem] opacity-75">84% Weekly Score</p>
+                <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-coal/10"><span class="mini-fill block h-full w-[84%] rounded-full bg-coal"></span></div>
             </div>
 
         </div>
 
         <!-- Hand-written margin note -->
-        <p class="margin-note" aria-hidden="true">
-            <svg viewBox="0 0 44 30">
+        <p class="margin-note absolute right-[10%] bottom-[90px] hidden -rotate-3 items-center gap-2 font-display text-base text-muted italic lg:flex"
+            aria-hidden="true">
+            <svg class="doodle h-[30px] w-11 fill-none stroke-current stroke-[1.6]" viewBox="0 0 44 30">
                 <path d="M42 26 C 30 28, 14 22, 8 6" />
                 <path d="M3 12 L8 5 L14 10" />
             </svg>
@@ -138,125 +261,116 @@
 
     </section>
 
-    <!-- Trusted / Marquee -->
+    <!-- Quiet marquee strip -->
+    <section class="overflow-hidden border-y border-line py-[22px]" id="trusted">
 
-    <section class="trusted" id="trusted">
+        <p class="sr-only">Trusted by Students Worldwide</p>
 
-        <p class="visually-hidden">Trusted by Students Worldwide</p>
-
-        <div class="marquee">
-            <div class="marquee-track">
-                <span>assignments</span>
-                <span>projects</span>
-                <span>goals</span>
-                <span>schedules</span>
-                <span>notes</span>
-                <span>progress</span>
-                <span>less stress</span>
+        <div class="marquee overflow-hidden">
+            <div class="marquee-track flex w-max animate-[marquee_40s_linear_infinite]">
+                <span class="mr-11 font-display text-lg whitespace-nowrap text-muted italic after:ml-11 after:text-accent after:not-italic after:content-['·'] md:text-[1.35rem]">assignments</span>
+                <span class="mr-11 font-display text-lg whitespace-nowrap text-muted italic after:ml-11 after:text-accent after:not-italic after:content-['·'] md:text-[1.35rem]">projects</span>
+                <span class="mr-11 font-display text-lg whitespace-nowrap text-muted italic after:ml-11 after:text-accent after:not-italic after:content-['·'] md:text-[1.35rem]">goals</span>
+                <span class="mr-11 font-display text-lg whitespace-nowrap text-muted italic after:ml-11 after:text-accent after:not-italic after:content-['·'] md:text-[1.35rem]">schedules</span>
+                <span class="mr-11 font-display text-lg whitespace-nowrap text-muted italic after:ml-11 after:text-accent after:not-italic after:content-['·'] md:text-[1.35rem]">notes</span>
+                <span class="mr-11 font-display text-lg whitespace-nowrap text-muted italic after:ml-11 after:text-accent after:not-italic after:content-['·'] md:text-[1.35rem]">progress</span>
+                <span class="mr-11 font-display text-lg whitespace-nowrap text-muted italic after:ml-11 after:text-accent after:not-italic after:content-['·'] md:text-[1.35rem]">less stress</span>
             </div>
         </div>
 
     </section>
 
     <!-- Student Dashboard -->
+    <section id="dashboard" class="py-20 md:py-28">
 
-    <section id="dashboard" class="dashboard-section">
+        <div class="mx-auto w-[90%] max-w-6xl">
 
-        <div class="dashboard-container">
-
-            <span class="eyebrow">your dashboard</span>
-            <h2 class="dashboard-title section-title">Student Dashboard</h2>
-
-            <p class="dashboard-subtitle">
-                Manage everything from one place. Your data is saved in this browser.
-            </p>
-
-            <p class="today" id="todayLine"></p>
+            <header class="text-center">
+                <span class="eyebrow">your dashboard</span>
+                <h2 class="section-title">Student Dashboard</h2>
+                <p class="dashboard-subtitle mt-3 text-[1.05rem] text-muted">
+                    Manage everything from one place. Your data is saved in this browser.
+                </p>
+                <p class="mt-3 font-display text-[1.05rem] text-muted italic empty:hidden" id="todayLine"></p>
+            </header>
 
             <!-- Stats -->
+            <div class="mt-10 grid gap-5 sm:grid-cols-3">
 
-            <div class="stats-grid">
-
-                <div class="stats-card">
-                    <h3 id="taskCount">0</h3>
-                    <p>Total Tasks</p>
+                <div class="stats-card rounded-[14px] border border-t-4 border-line border-t-sage bg-surface px-6 py-5">
+                    <h3 class="inline-block font-display text-[2.6rem] leading-tight font-medium tabular-nums" id="taskCount">0</h3>
+                    <p class="text-muted">Total Tasks</p>
                 </div>
 
-                <div class="stats-card">
-                    <h3 id="completedCount">0</h3>
-                    <p>Completed</p>
+                <div class="stats-card rounded-[14px] border border-t-4 border-line border-t-butter bg-surface px-6 py-5">
+                    <h3 class="inline-block font-display text-[2.6rem] leading-tight font-medium tabular-nums" id="completedCount">0</h3>
+                    <p class="text-muted">Completed</p>
                 </div>
 
-                <div class="stats-card">
-                    <h3 id="noteCount">0</h3>
-                    <p>Notes</p>
+                <div class="stats-card rounded-[14px] border border-t-4 border-line border-t-sky bg-surface px-6 py-5">
+                    <h3 class="inline-block font-display text-[2.6rem] leading-tight font-medium tabular-nums" id="noteCount">0</h3>
+                    <p class="text-muted">Notes</p>
                 </div>
 
             </div>
 
             <!-- Progress -->
-
-            <div class="progress-wrap">
-                <div class="progress-label">
+            <div class="progress-wrap mt-5 rounded-[14px] border border-line bg-surface px-6 py-5">
+                <div class="mb-2.5 flex justify-between font-medium">
                     <span>Today's progress</span>
-                    <span id="progressText">0%</span>
+                    <span class="text-muted tabular-nums" id="progressText">0%</span>
                 </div>
-                <div class="progress-track" role="progressbar" aria-label="Tasks completed" aria-valuemin="0"
-                    aria-valuemax="100" aria-valuenow="0" id="progressBar">
-                    <div class="progress-fill" id="progressFill"></div>
+                <div class="h-2.5 overflow-hidden rounded-full bg-paper" role="progressbar" aria-label="Tasks completed"
+                    aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+                    <div class="h-full w-0 rounded-full bg-accent" id="progressFill"></div>
                 </div>
             </div>
 
-            <!-- Dashboard Grid -->
-
-            <div class="dashboard-grid">
+            <!-- Task Manager + Sticky Notes -->
+            <div class="mt-7 grid gap-6 lg:grid-cols-2">
 
                 <!-- Task Manager -->
+                <div class="panel lg:min-h-[540px]">
 
-                <div class="task-manager panel">
+                    <h2 class="panel-title">Task Manager</h2>
 
-                    <h2>Task Manager</h2>
-
-                    <form id="taskForm" class="inline-form">
-                        <label for="taskInput" class="visually-hidden">New task</label>
+                    <form id="taskForm" class="flex flex-col gap-2.5 sm:flex-row">
+                        <label for="taskInput" class="sr-only">New task</label>
                         <input id="taskInput" type="text" placeholder="What do you need to do?"
-                            class="dashboard-input" maxlength="120" autocomplete="off">
-
-                        <button id="addTaskBtn" type="submit">Add Task</button>
+                            class="field h-[50px] sm:flex-1" maxlength="120" autocomplete="off">
+                        <button id="addTaskBtn" class="btn-dark" type="submit">Add Task</button>
                     </form>
 
-                    <div class="filters" role="group" aria-label="Filter tasks">
-                        <button type="button" class="filter-btn active" data-filter="all">All</button>
-                        <button type="button" class="filter-btn" data-filter="active">Active</button>
-                        <button type="button" class="filter-btn" data-filter="completed">Done</button>
+                    <div class="mt-[18px] flex gap-1.5" role="group" aria-label="Filter tasks">
+                        <button type="button" class="filter-btn pill active" data-filter="all">All</button>
+                        <button type="button" class="filter-btn pill" data-filter="active">Active</button>
+                        <button type="button" class="filter-btn pill" data-filter="completed">Done</button>
                     </div>
 
-                    <ul id="taskList"></ul>
+                    <ul id="taskList" class="mt-4"></ul>
 
                 </div>
 
                 <!-- Sticky Notes -->
+                <div class="panel lg:min-h-[540px]">
 
-                <div class="sticky-notes panel">
+                    <h2 class="panel-title">Sticky Notes</h2>
 
-                    <h2>Sticky Notes</h2>
-
-                    <form id="noteForm">
-                        <label for="noteTitle" class="visually-hidden">Note title</label>
-                        <input id="noteTitle" type="text" placeholder="Title" class="dashboard-input"
+                    <form id="noteForm" class="flex flex-col gap-3.5">
+                        <label for="noteTitle" class="sr-only">Note title</label>
+                        <input id="noteTitle" type="text" placeholder="Title" class="field h-[50px]"
                             maxlength="60" autocomplete="off">
 
-                        <label for="noteBody" class="visually-hidden">Note text</label>
-                        <textarea id="noteBody" placeholder="Write your note..."
-                            class="dashboard-textarea"></textarea>
+                        <label for="noteBody" class="sr-only">Note text</label>
+                        <textarea id="noteBody" placeholder="Write your note..." class="field h-[120px] resize-none"></textarea>
 
-                        <div class="note-form-buttons">
-                            <button id="addNoteBtn" type="submit">Create Note</button>
-                            <button id="cancelEditBtn" type="button" class="ghost-btn" hidden>Cancel</button>
+                        <div class="flex gap-2.5">
+                            <button id="addNoteBtn" class="btn-dark flex-1" type="submit">Create Note</button>
+                            <button id="cancelEditBtn" type="button" class="btn-ghost" hidden>Cancel</button>
                         </div>
                     </form>
 
-                    <div id="notesContainer"></div>
+                    <div id="notesContainer" class="mt-6 grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-x-[18px] gap-y-[22px]"></div>
 
                 </div>
 
@@ -267,101 +381,105 @@
     </section>
 
     <!-- Features -->
-
-    <section class="features" id="features">
+    <section class="px-[8%] py-20 text-center md:py-28" id="features">
 
         <span class="eyebrow">features</span>
         <h2 class="section-title">Everything You Need To Stay
-            <span class="circled">Ahead
-                <svg class="circle-mark draw" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true">
+            <span class="relative ml-1 inline-block font-medium italic">Ahead
+                <svg class="doodle draw pointer-events-none absolute -top-[18%] -left-[14%] h-[136%] w-[128%] overflow-visible fill-none stroke-accent stroke-[2.5]"
+                    viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true">
                     <path d="M150 10 C 100 2, 20 10, 10 40 C 2 66, 80 76, 140 70 C 196 64, 200 30, 160 14 C 140 7, 110 6, 92 9" />
                 </svg>
             </span>
         </h2>
 
-        <div class="feature-grid">
+        <div class="mx-auto mt-14 grid max-w-6xl gap-6 md:grid-cols-3">
 
-            <div class="feature-card">
-                <div class="icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H19v14H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H19v-3"/><path d="M8.5 8h6"/></svg></div>
-                <h3>Assignment Tracker</h3>
-                <p>Stay on top of deadlines and never miss an important submission.</p>
+            <div class="feature-card group rounded-[14px] border border-line bg-surface px-[30px] py-[34px] text-left transition hover:-translate-y-1 hover:shadow-soft-lg">
+                <div class="mb-[22px] grid size-[52px] place-items-center rounded-full bg-sage text-coal transition-transform duration-500 group-hover:-rotate-[10deg]">
+                    <svg class="ico size-6" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H19v14H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H19v-3"/><path d="M8.5 8h6"/></svg>
+                </div>
+                <h3 class="mb-2 text-[1.4rem] font-semibold">Assignment Tracker</h3>
+                <p class="text-muted">Stay on top of deadlines and never miss an important submission.</p>
             </div>
 
-            <div class="feature-card">
-                <div class="icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></div>
-                <h3>Smart Scheduling</h3>
-                <p>Organize lectures, meetings, and personal activities effortlessly.</p>
+            <div class="feature-card group rounded-[14px] border border-line bg-surface px-[30px] py-[34px] text-left transition hover:-translate-y-1 hover:shadow-soft-lg">
+                <div class="mb-[22px] grid size-[52px] place-items-center rounded-full bg-butter text-coal transition-transform duration-500 group-hover:-rotate-[10deg]">
+                    <svg class="ico size-6" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+                </div>
+                <h3 class="mb-2 text-[1.4rem] font-semibold">Smart Scheduling</h3>
+                <p class="text-muted">Organize lectures, meetings, and personal activities effortlessly.</p>
             </div>
 
-            <div class="feature-card">
-                <div class="icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/></svg></div>
-                <h3>Goal Management</h3>
-                <p>Set goals, track progress, and maintain focus throughout the semester.</p>
+            <div class="feature-card group rounded-[14px] border border-line bg-surface px-[30px] py-[34px] text-left transition hover:-translate-y-1 hover:shadow-soft-lg">
+                <div class="mb-[22px] grid size-[52px] place-items-center rounded-full bg-sky text-coal transition-transform duration-500 group-hover:-rotate-[10deg]">
+                    <svg class="ico size-6" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/></svg>
+                </div>
+                <h3 class="mb-2 text-[1.4rem] font-semibold">Goal Management</h3>
+                <p class="text-muted">Set goals, track progress, and maintain focus throughout the semester.</p>
             </div>
 
         </div>
 
     </section>
 
-    <!-- Stats -->
+    <!-- Stats band -->
+    <section class="mx-auto grid max-w-6xl grid-cols-2 px-[5%] py-10 text-center md:grid-cols-4 md:px-[8%]">
 
-    <section class="stats">
-
-        <div class="stat-card">
-            <h3 class="counter" data-target="500" data-suffix="+">0</h3>
-            <p>Hours Saved</p>
+        <div class="stat-card px-4 py-5">
+            <h3 class="counter font-display text-[2.3rem] font-medium tabular-nums md:text-5xl" data-target="500" data-suffix="+">0</h3>
+            <p class="mt-1 text-[.95rem] text-muted">Hours Saved</p>
         </div>
 
-        <div class="stat-card">
-            <h3 class="counter" data-target="1000" data-suffix="+">0</h3>
-            <p>Assignments Tracked</p>
+        <div class="stat-card border-l border-dashed border-line px-4 py-5">
+            <h3 class="counter font-display text-[2.3rem] font-medium tabular-nums md:text-5xl" data-target="1000" data-suffix="+">0</h3>
+            <p class="mt-1 text-[.95rem] text-muted">Assignments Tracked</p>
         </div>
 
-        <div class="stat-card">
-            <h3 class="counter" data-target="24" data-suffix="+">0</h3>
-            <p>Tools Available</p>
+        <div class="stat-card border-dashed border-line px-4 py-5 md:border-l">
+            <h3 class="counter font-display text-[2.3rem] font-medium tabular-nums md:text-5xl" data-target="24" data-suffix="+">0</h3>
+            <p class="mt-1 text-[.95rem] text-muted">Tools Available</p>
         </div>
 
-        <div class="stat-card">
-            <h3 class="counter" data-target="100" data-suffix="%">0</h3>
-            <p>Student Focused</p>
+        <div class="stat-card border-l border-dashed border-line px-4 py-5">
+            <h3 class="counter font-display text-[2.3rem] font-medium tabular-nums md:text-5xl" data-target="100" data-suffix="%">0</h3>
+            <p class="mt-1 text-[.95rem] text-muted">Student Focused</p>
         </div>
 
     </section>
 
     <!-- Testimonials -->
-
-    <section class="testimonials" id="testimonials">
+    <section class="px-[8%] py-20 text-center md:py-28" id="testimonials">
 
         <span class="eyebrow">kind words</span>
         <h2 class="section-title">What Students Say</h2>
 
-        <div class="testimonial-grid">
+        <div class="mx-auto mt-14 grid max-w-6xl gap-9 md:grid-cols-3">
 
-            <div class="testimonial">
-                <span class="quote-mark" aria-hidden="true">&ldquo;</span>
-                <p>StudentHub completely changed how I organize assignments and deadlines.</p>
-                <div class="reviewer">
-                    <span class="avatar">SK</span>
-                    <h4>Sarah K.</h4>
+            <div class="testimonial tape relative -rotate-[1.2deg] rounded border border-line bg-surface px-7 pt-8 pb-6 text-left shadow-soft transition duration-500 [--tape:rgb(207_224_195/.85)] hover:-translate-y-0.5 hover:rotate-0">
+                <span class="block h-[34px] font-display text-6xl leading-none text-accent" aria-hidden="true">&ldquo;</span>
+                <p class="mt-3 mb-[22px] font-display text-[1.2rem] leading-normal">StudentHub completely changed how I organize assignments and deadlines.</p>
+                <div class="flex items-center gap-3">
+                    <span class="grid size-[38px] place-items-center rounded-full bg-accent-soft text-[.8rem] font-bold">SK</span>
+                    <h4 class="font-sans text-[.95rem] font-medium tracking-normal text-muted">Sarah K.</h4>
                 </div>
             </div>
 
-            <div class="testimonial">
-                <span class="quote-mark" aria-hidden="true">&ldquo;</span>
-                <p>Everything I need for academics is now in one place.</p>
-                <div class="reviewer">
-                    <span class="avatar">AM</span>
-                    <h4>Alex M.</h4>
+            <div class="testimonial tape relative rotate-[.8deg] rounded border border-line bg-surface px-7 pt-8 pb-6 text-left shadow-soft transition duration-500 [--tape-rotate:3deg] [--tape:rgb(247_227_161/.85)] hover:-translate-y-0.5 hover:rotate-0">
+                <span class="block h-[34px] font-display text-6xl leading-none text-accent" aria-hidden="true">&ldquo;</span>
+                <p class="mt-3 mb-[22px] font-display text-[1.2rem] leading-normal">Everything I need for academics is now in one place.</p>
+                <div class="flex items-center gap-3">
+                    <span class="grid size-[38px] place-items-center rounded-full bg-accent-soft text-[.8rem] font-bold">AM</span>
+                    <h4 class="font-sans text-[.95rem] font-medium tracking-normal text-muted">Alex M.</h4>
                 </div>
             </div>
 
-            <div class="testimonial">
-                <span class="quote-mark" aria-hidden="true">&ldquo;</span>
-                <p>The clean dashboard helps me stay productive every day.</p>
-                <div class="reviewer">
-                    <span class="avatar">PS</span>
-                    <h4>Priya S.</h4>
+            <div class="testimonial tape relative -rotate-[.6deg] rounded border border-line bg-surface px-7 pt-8 pb-6 text-left shadow-soft transition duration-500 [--tape:rgb(207_224_241/.85)] hover:-translate-y-0.5 hover:rotate-0">
+                <span class="block h-[34px] font-display text-6xl leading-none text-accent" aria-hidden="true">&ldquo;</span>
+                <p class="mt-3 mb-[22px] font-display text-[1.2rem] leading-normal">The clean dashboard helps me stay productive every day.</p>
+                <div class="flex items-center gap-3">
+                    <span class="grid size-[38px] place-items-center rounded-full bg-accent-soft text-[.8rem] font-bold">PS</span>
+                    <h4 class="font-sans text-[.95rem] font-medium tracking-normal text-muted">Priya S.</h4>
                 </div>
             </div>
 
@@ -370,47 +488,45 @@
     </section>
 
     <!-- About -->
-
-    <section class="about" id="about">
+    <section class="px-[6%] pt-16 pb-20 text-center md:px-[12%] md:pt-[90px] md:pb-[110px]" id="about">
 
         <span class="eyebrow">about</span>
         <h2 class="section-title">About StudentHub</h2>
 
-        <p class="about-text">
+        <p class="about-text mx-auto mt-[22px] max-w-[680px] text-[1.1rem] leading-[1.85] text-muted">
             StudentHub is a modern productivity platform designed
             for students who want to manage assignments, schedules,
             projects, goals, and daily tasks from one centralized hub.
             It helps students stay organized, focused, and productive.
         </p>
 
-        <ul class="perks">
-            <li>free to use</li>
-            <li>no sign-up needed</li>
-            <li>your data stays on your device</li>
+        <ul class="mt-[30px] flex flex-wrap justify-center gap-x-7 gap-y-2.5">
+            <li class="perk flex items-center gap-2">free to use</li>
+            <li class="perk flex items-center gap-2">no sign-up needed</li>
+            <li class="perk flex items-center gap-2">your data stays on your device</li>
         </ul>
 
     </section>
 
     <!-- CTA -->
+    <section class="cta mx-auto mb-[70px] w-[92%] max-w-6xl rounded-3xl bg-butter px-[6%] py-[70px] text-center text-coal md:mb-[100px] md:px-[8%] md:py-[90px] dark:bg-[#2E2A1E] dark:text-ink">
 
-    <section class="cta">
+        <h2 class="section-title text-coal dark:text-ink">Ready To Level Up Your Productivity?</h2>
 
-
-        <h2 class="section-title">Ready To Level Up Your Productivity?</h2>
-
-        <p>
+        <p class="mx-auto mt-4 mb-[34px] max-w-[560px] text-[1.1rem] text-[#4A443C] dark:text-muted">
             Join thousands of students building better habits
             and achieving more every day.
         </p>
 
-        <div class="cta-action">
-            <a href="#dashboard" class="primary-btn">
-                Start Now <span class="arrow">→</span>
+        <div class="relative inline-block">
+            <a href="#dashboard" class="btn-primary group">
+                Start Now <span class="transition-transform group-hover:translate-x-1">→</span>
             </a>
 
-            <p class="cta-aside" aria-hidden="true">
+            <p class="absolute -top-[26px] left-[calc(100%+20px)] hidden -rotate-[4deg] items-end gap-1 font-display text-base whitespace-nowrap italic lg:flex"
+                aria-hidden="true">
                 go on, you've got this
-                <svg class="draw" viewBox="0 0 60 40">
+                <svg class="doodle draw order-first -mb-3.5 h-[34px] w-[50px] fill-none stroke-current stroke-[1.6]" viewBox="0 0 60 40">
                     <path d="M56 6 C 40 2, 30 20, 40 24 C 50 28, 46 8, 30 12 C 18 16, 12 26, 6 34" />
                     <path d="M4 24 L6 35 L16 32" />
                 </svg>
@@ -420,43 +536,46 @@
     </section>
 
     <!-- Footer -->
+    <footer class="border-t border-line bg-surface px-[8%] pt-[70px] pb-9">
 
-    <footer>
-
-        <div class="footer-grid">
+        <div class="mx-auto grid max-w-6xl gap-10 sm:grid-cols-3">
 
             <div class="footer-column">
-                <h3>StudentHub</h3>
-                <p>Your Academic Command Center.</p>
+                <h3 class="mb-4 text-xl font-semibold">StudentHub</h3>
+                <p class="text-muted">Your Academic Command Center.</p>
             </div>
 
             <div class="footer-column">
-                <h3>Product</h3>
-                <a href="#features">Features</a>
-                <a href="#dashboard">Dashboard</a>
-                <a href="#testimonials">Reviews</a>
+                <h3 class="mb-4 text-xl font-semibold">Product</h3>
+                <a class="mb-2.5 block w-fit text-muted transition-colors hover:text-accent" href="#features">Features</a>
+                <a class="mb-2.5 block w-fit text-muted transition-colors hover:text-accent" href="#dashboard">Dashboard</a>
+                <a class="mb-2.5 block w-fit text-muted transition-colors hover:text-accent" href="#testimonials">Reviews</a>
             </div>
 
             <div class="footer-column">
-                <h3>Company</h3>
-                <a href="#about">About</a>
-                <a href="https://github.com/s4rah-101">GitHub</a>
-                <a href="https://github.com/s4rah-101/studenthub_SarahSharma">Source Code</a>
+                <h3 class="mb-4 text-xl font-semibold">Company</h3>
+                <a class="mb-2.5 block w-fit text-muted transition-colors hover:text-accent" href="#about">About</a>
+                <a class="mb-2.5 block w-fit text-muted transition-colors hover:text-accent" href="https://github.com/s4rah-101">GitHub</a>
+                <a class="mb-2.5 block w-fit text-muted transition-colors hover:text-accent" href="https://github.com/s4rah-101/studenthub_SarahSharma">Source Code</a>
             </div>
 
         </div>
 
-        <div class="footer-bottom">
+        <div class="mx-auto mt-10 max-w-6xl border-t border-line pt-5 text-center text-[.9rem] text-muted">
             © 2026 StudentHub &middot; Built by Sarah Sharma
         </div>
 
     </footer>
 
     <!-- Back to top -->
-    <button class="back-to-top" id="backToTop" type="button" aria-label="Back to top"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+    <button class="back-to-top pointer-events-none fixed right-4 bottom-4 z-40 grid size-[46px] translate-y-4 place-items-center rounded-full border border-line bg-surface text-ink opacity-0 shadow-soft transition duration-500 hover:border-muted sm:right-6 sm:bottom-6 [&.visible]:pointer-events-auto [&.visible]:translate-y-0 [&.visible]:opacity-100"
+        id="backToTop" type="button" aria-label="Back to top">
+        <svg class="ico size-5" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+    </button>
 
     <!-- Toast messages -->
-    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+    <div class="pointer-events-none fixed right-4 bottom-[76px] left-4 z-[60] flex flex-col items-center gap-2 sm:right-6 sm:bottom-[84px] sm:left-auto sm:items-end"
+        id="toastContainer" aria-live="polite"></div>
 
     <!-- GSAP (animation library) -->
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
