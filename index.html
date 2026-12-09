@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Figtree:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap"
         rel="stylesheet">
 
     <!-- Theme colours, notebook background and decorative bits -->
@@ -26,8 +26,9 @@
         /* Design tokens. Colours point at CSS variables from style.css,
            so they switch automatically between light and dark mode. */
         @theme inline {
-            --font-sans: "DM Sans", system-ui, sans-serif;
-            --font-display: "Fraunces", Georgia, serif;
+            --font-sans: "Figtree", system-ui, sans-serif;
+            --font-display: "Newsreader", Georgia, serif;
+            --font-hand: "Caveat", "Segoe Print", cursive;
 
             --color-paper: var(--bg);
             --color-surface: var(--surface);
@@ -51,7 +52,7 @@
         @layer base {
             h1, h2, h3, h4 {
                 font-family: var(--font-display);
-                letter-spacing: -0.015em;
+                letter-spacing: -0.01em;
             }
 
             button:not(:disabled) {
@@ -62,7 +63,7 @@
         /* Reusable pieces built from Tailwind utilities */
         @layer components {
             .eyebrow {
-                @apply mb-3.5 inline-flex items-center gap-2.5 text-[.95rem] font-medium text-accent;
+                @apply mb-2 inline-flex items-center gap-2.5 font-hand text-[1.5rem] leading-none font-semibold text-accent;
             }
 
             .eyebrow::before {
@@ -99,7 +100,15 @@
             }
 
             .panel-title {
-                @apply mb-5 font-display text-[1.6rem] font-semibold text-ink;
+                @apply mb-5 flex items-center gap-3 font-display text-[1.6rem] leading-tight font-semibold text-ink;
+            }
+
+            .panel-icon {
+                @apply grid size-9 shrink-0 place-items-center rounded-full text-coal;
+            }
+
+            kbd {
+                @apply rounded-md border border-line bg-paper px-1.5 py-px font-sans text-[.8em] font-medium text-ink;
             }
 
             .pill {
@@ -111,7 +120,7 @@
             }
 
             .icon-btn {
-                @apply grid size-[30px] shrink-0 place-items-center rounded-lg text-muted opacity-60 transition hover:bg-accent-soft hover:text-accent hover:opacity-100;
+                @apply grid size-9 shrink-0 place-items-center rounded-lg text-muted opacity-70 transition hover:bg-accent-soft hover:text-accent hover:opacity-100 focus-visible:opacity-100;
             }
 
             .empty-message {
@@ -190,7 +199,7 @@
                 <span class="line block">Organize your <svg class="doodle draw inline-block size-[.5em] fill-none stroke-accent stroke-3 align-[.55em]" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 V14 M20 26 V36 M4 20 H14 M26 20 H36 M9 9 L14 14 M26 26 L31 31" /></svg></span>
                 <span class="line block">
                     <span class="relative inline-block font-medium italic">student life
-                        <svg class="underline doodle pointer-events-none absolute -bottom-[.12em] -left-[2%] h-[.32em] w-[104%] overflow-visible fill-none stroke-accent stroke-5"
+                        <svg class="underline doodle pointer-events-none absolute bottom-[.02em] -left-[2%] h-[.3em] w-[104%] overflow-visible fill-none stroke-accent stroke-5"
                             viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true">
                             <path d="M4 14 C 60 6, 120 4, 180 9 S 270 15, 296 7" />
                         </svg>
@@ -250,7 +259,7 @@
         </div>
 
         <!-- Hand-written margin note -->
-        <p class="margin-note absolute right-[10%] bottom-[90px] hidden -rotate-3 items-center gap-2 font-display text-base text-muted italic lg:flex"
+        <p class="margin-note absolute right-[10%] bottom-[90px] hidden -rotate-3 items-center gap-2 font-hand text-[1.45rem] text-muted lg:flex"
             aria-hidden="true">
             <svg class="doodle h-[30px] w-11 fill-none stroke-current stroke-[1.6]" viewBox="0 0 44 30">
                 <path d="M42 26 C 30 28, 14 22, 8 6" />
@@ -291,7 +300,15 @@
                 <p class="dashboard-subtitle mt-3 text-[1.05rem] text-muted">
                     Manage everything from one place. Your data is saved in this browser.
                 </p>
-                <p class="mt-3 font-display text-[1.05rem] text-muted italic empty:hidden" id="todayLine"></p>
+                <p class="mt-3 font-display text-[1.1rem] text-muted italic empty:hidden" id="todayLine"></p>
+
+                <nav class="mt-6 flex flex-wrap justify-center gap-1.5 sm:gap-2 [&_.pill]:max-sm:px-3" aria-label="Jump to a dashboard tool">
+                    <a class="pill" href="#tasks">Tasks</a>
+                    <a class="pill" href="#notes">Notes</a>
+                    <a class="pill" href="#pomodoro">Timer</a>
+                    <a class="pill" href="#habits">Habits</a>
+                    <a class="pill" href="#links">Links</a>
+                </nav>
             </header>
 
             <!-- Stats -->
@@ -335,9 +352,9 @@
             <div class="mt-7 grid gap-6 lg:grid-cols-2">
 
                 <!-- Task Manager -->
-                <div class="panel lg:min-h-[540px]">
+                <div class="panel lg:min-h-[540px]" id="tasks">
 
-                    <h2 class="panel-title">Task Manager</h2>
+                    <h2 class="panel-title"><span class="panel-icon bg-sky" aria-hidden="true"><svg class="ico size-[18px]" viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.5 12.5l2.5 2.5 4.5-5.5"/></svg></span> Task Manager</h2>
 
                     <form id="taskForm" class="flex flex-col gap-2.5 sm:flex-row">
                         <label for="taskInput" class="sr-only">New task</label>
@@ -354,12 +371,17 @@
 
                     <ul id="taskList" class="mt-4"></ul>
 
+                    <div class="mt-auto flex min-h-9 items-center justify-between gap-3 pt-5 text-sm text-muted">
+                        <span id="tasksLeft"></span>
+                        <button id="clearDone" type="button" class="rounded-md px-1 py-1 underline-offset-4 transition hover:text-accent hover:underline" hidden>Clear completed</button>
+                    </div>
+
                 </div>
 
                 <!-- Sticky Notes -->
-                <div class="panel lg:min-h-[540px]">
+                <div class="panel lg:min-h-[540px]" id="notes">
 
-                    <h2 class="panel-title">Sticky Notes</h2>
+                    <h2 class="panel-title"><span class="panel-icon bg-butter" aria-hidden="true"><svg class="ico size-[18px]" viewBox="0 0 24 24"><path d="M5 4h14v10l-6 6H5zM13 20v-6h6"/></svg></span> Sticky Notes</h2>
 
                     <form id="noteForm" class="flex flex-col gap-3.5">
                         <label for="noteTitle" class="sr-only">Note title</label>
@@ -373,6 +395,8 @@
                             <button id="addNoteBtn" class="btn-dark flex-1" type="submit">Create Note</button>
                             <button id="cancelEditBtn" type="button" class="btn-ghost" hidden>Cancel</button>
                         </div>
+
+                        <p class="hidden text-[.85rem] text-muted sm:block"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to save &middot; click a note to edit it</p>
                     </form>
 
                     <div id="notesContainer" class="mt-6 grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-x-[18px] gap-y-[22px]"></div>
@@ -387,7 +411,7 @@
                 <!-- Pomodoro Timer -->
                 <div class="panel" id="pomodoro">
 
-                    <h2 class="panel-title">Pomodoro Timer</h2>
+                    <h2 class="panel-title"><span class="panel-icon bg-lilac" aria-hidden="true"><svg class="ico size-[18px]" viewBox="0 0 24 24"><path d="M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M10 2.5h4"/></svg></span> Pomodoro Timer</h2>
 
                     <div class="flex gap-1.5" role="group" aria-label="Timer mode">
                         <button type="button" class="pomo-mode pill active" data-mode="focus">Focus</button>
@@ -426,8 +450,8 @@
                 <!-- Habit Tracker -->
                 <div class="panel" id="habits">
 
-                    <div class="mb-5 flex items-baseline justify-between gap-3">
-                        <h2 class="panel-title mb-0">Habit Tracker</h2>
+                    <div class="mb-5 flex items-center justify-between gap-3">
+                        <h2 class="panel-title mb-0"><span class="panel-icon bg-sage" aria-hidden="true"><svg class="ico size-[18px]" viewBox="0 0 24 24"><path d="M12 21c-3.5 0-6-2.4-6-5.6 0-3.7 3-5.4 3.5-8.9C11.6 8 13 10 13 11.5c1-.6 1.6-1.8 1.6-3.2C17 10 18 12.6 18 15.4 18 18.6 15.5 21 12 21z"/></svg></span> Habit Tracker</h2>
                         <button id="habitReset" type="button" class="text-sm text-muted underline-offset-4 transition hover:text-accent hover:underline">Reset</button>
                     </div>
 
@@ -449,7 +473,7 @@
                 <!-- Quick Links -->
                 <div class="panel" id="links">
 
-                    <h2 class="panel-title">Quick Links</h2>
+                    <h2 class="panel-title"><span class="panel-icon bg-sky" aria-hidden="true"><svg class="ico size-[18px]" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span> Quick Links</h2>
 
                     <form id="linkForm" class="flex flex-col gap-2.5" novalidate>
                         <label for="linkName" class="sr-only">Link name</label>
@@ -618,7 +642,7 @@
                 Start Now <span class="transition-transform group-hover:translate-x-1">→</span>
             </a>
 
-            <p class="absolute -top-[26px] left-[calc(100%+20px)] hidden -rotate-[4deg] items-end gap-1 font-display text-base whitespace-nowrap italic lg:flex"
+            <p class="absolute -top-[26px] left-[calc(100%+20px)] hidden -rotate-[4deg] items-end gap-1 font-hand text-[1.45rem] whitespace-nowrap lg:flex"
                 aria-hidden="true">
                 go on, you've got this
                 <svg class="doodle draw order-first -mb-3.5 h-[34px] w-[50px] fill-none stroke-current stroke-[1.6]" viewBox="0 0 60 40">

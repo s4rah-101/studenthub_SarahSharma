@@ -82,9 +82,32 @@ function newId() {
 // Small pop-up message in the corner
 const toastContainer = document.getElementById("toastContainer");
 
-function showToast(message) {
-    const toast = createElement("div", "flex items-center gap-2.5 rounded-xl bg-ink px-[18px] py-3 text-[.95rem] text-paper shadow-soft");
-    toast.append(createElement("span", "size-[7px] rounded-full bg-accent"), createElement("span", "", message));
+// Optional action adds a button, e.g. { label: "Undo", onClick: () => ... }
+function showToast(message, action) {
+    const toast = createElement("div",
+        "flex items-center gap-2.5 rounded-xl bg-ink py-3 pl-[18px] text-[.95rem] text-paper shadow-soft " +
+        (action ? "pointer-events-auto pr-2" : "pr-[18px]"));
+    toast.append(createElement("span", "size-[7px] shrink-0 rounded-full bg-accent"), createElement("span", "", message));
+
+    let timeline = null;
+    let timer = null;
+    const dismiss = () => {
+        if (timeline) timeline.kill();
+        clearTimeout(timer);
+        toast.remove();
+    };
+
+    if (action) {
+        const button = createElement("button",
+            "ml-1 rounded-lg bg-paper/15 px-3 py-1 font-semibold text-paper transition hover:bg-paper/25", action.label);
+        button.type = "button";
+        button.addEventListener("click", () => {
+            dismiss();
+            action.onClick();
+        });
+        toast.appendChild(button);
+    }
+
     toastContainer.appendChild(toast);
 
     // Keep at most 3 toasts on screen
@@ -92,13 +115,21 @@ function showToast(message) {
         toastContainer.firstElementChild.remove();
     }
 
+    // Toasts with an Undo button stay longer so there's time to click it
+    const seconds = action ? 5 : 2.2;
+
     if (animate) {
-        gsap.timeline({ onComplete: () => toast.remove() })
+        timeline = gsap.timeline({ onComplete: () => toast.remove() })
             .from(toast, { y: 16, opacity: 0, duration: 0.35, ease: "power2.out" })
-            .to(toast, { y: 8, opacity: 0, duration: 0.3, ease: "power2.in" }, "+=2.2");
+            .to(toast, { y: 8, opacity: 0, duration: 0.3, ease: "power2.in" }, "+=" + seconds);
     } else {
-        setTimeout(() => toast.remove(), 2600);
+        timer = setTimeout(dismiss, (seconds + 0.4) * 1000);
     }
+}
+
+// Puts a deleted item back where it was (used by the Undo buttons)
+function restoreAt(list, item, index) {
+    list.splice(Math.min(index, list.length), 0, item);
 }
 
 
@@ -215,6 +246,8 @@ const taskForm = document.getElementById("taskForm");
 const taskInput = document.getElementById("taskInput");
 const taskList = document.getElementById("taskList");
 const filterButtons = document.querySelectorAll(".filter-btn");
+const tasksLeft = document.getElementById("tasksLeft");
+const clearDoneBtn = document.getElementById("clearDone");
 
 const noteForm = document.getElementById("noteForm");
 const noteTitle = document.getElementById("noteTitle");
@@ -250,6 +283,11 @@ function updateStats() {
     setStat(statElements.taskCount, tasks.length);
     setStat(statElements.completedCount, done);
     setStat(statElements.noteCount, notes.length);
+
+    const left = tasks.length - done;
+    tasksLeft.textContent = tasks.length === 0 ? "" :
+        left === 0 ? "All done for now" : left + (left === 1 ? " task" : " tasks") + " left";
+    clearDoneBtn.hidden = done === 0;
 
     document.getElementById("progressText").textContent = percent + "%";
     document.getElementById("progressBar").setAttribute("aria-valuenow", percent);
@@ -292,9 +330,10 @@ function renderTasks(newTaskId) {
 
     list.forEach(task => {
         const li = createElement("li",
-            "task-item flex items-center justify-between gap-2.5 overflow-hidden border-b border-dashed border-line px-1 py-3" +
+            "task-item flex min-h-[54px] items-center justify-between gap-2 overflow-hidden border-b border-dashed border-line px-1 py-2" +
             (task.completed ? " is-done" : ""));
-        const label = createElement("label", "flex cursor-pointer items-center gap-3 [overflow-wrap:anywhere]");
+        li.dataset.id = task.id;
+        const label = createElement("label", "flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-1 [overflow-wrap:anywhere]");
 
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
@@ -315,21 +354,40 @@ function renderTasks(newTaskId) {
 
         const text = createElement("span", "task-text transition-colors", task.text);
 
+        const editBtn = createElement("button", "icon-btn");
+        editBtn.appendChild(svgIcon("M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"));
+        editBtn.type = "button";
+        editBtn.title = "Edit";
+        editBtn.setAttribute("aria-label", "Edit task: " + task.text);
+        editBtn.addEventListener("click", () => editTask(task, li));
+
         const deleteBtn = createElement("button", "icon-btn");
         deleteBtn.appendChild(svgIcon("M6 6l12 12M18 6 6 18"));
         deleteBtn.type = "button";
+        deleteBtn.title = "Delete";
         deleteBtn.setAttribute("aria-label", "Delete task: " + task.text);
         deleteBtn.addEventListener("click", () => {
             removeWithAnimation(li, () => {
+                const index = tasks.findIndex(t => t.id === task.id);
                 tasks = tasks.filter(t => t.id !== task.id);
                 save("studenthub_tasks", tasks);
                 renderTasks();
-                showToast("Task deleted");
+                showToast("Task deleted", {
+                    label: "Undo",
+                    onClick: () => {
+                        restoreAt(tasks, task, index);
+                        save("studenthub_tasks", tasks);
+                        renderTasks(task.id);
+                    }
+                });
             });
         });
 
+        const actions = createElement("div", "flex shrink-0 items-center");
+        actions.append(editBtn, deleteBtn);
+
         label.append(checkbox, text);
-        li.append(label, deleteBtn);
+        li.append(label, actions);
         taskList.appendChild(li);
 
         if (animate && task.id === newTaskId) {
@@ -339,6 +397,67 @@ function renderTasks(newTaskId) {
 
     updateStats();
 }
+
+// Swap a task's text for an input. Enter or clicking away saves, Esc cancels.
+function editTask(task, li) {
+    const input = createElement("input", "field h-10 min-w-0 flex-1 px-3 py-1.5");
+    input.value = task.text;
+    input.maxLength = 120;
+    input.setAttribute("aria-label", "Edit task");
+
+    li.replaceChildren(input);
+    input.focus();
+    input.select();
+
+    let finished = false;
+    const finish = keep => {
+        if (finished) return;
+        finished = true;
+
+        const text = input.value.trim();
+        if (keep && text && text !== task.text) {
+            task.text = text;
+            save("studenthub_tasks", tasks);
+            showToast("Task updated");
+        }
+
+        renderTasks();
+        // Put keyboard focus back on the same task
+        const edited = taskList.querySelector(`[data-id="${task.id}"] .icon-btn`);
+        if (edited) edited.focus();
+    };
+
+    input.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            finish(true);
+        } else if (event.key === "Escape") {
+            finish(false);
+        }
+    });
+    input.addEventListener("blur", () => finish(true));
+}
+
+// Remove every finished task at once (with Undo)
+clearDoneBtn.addEventListener("click", () => {
+    const removed = tasks
+        .map((task, index) => ({ task, index }))
+        .filter(entry => entry.task.completed);
+    if (removed.length === 0) return;
+
+    tasks = tasks.filter(task => !task.completed);
+    save("studenthub_tasks", tasks);
+    renderTasks();
+
+    showToast("Cleared " + removed.length + (removed.length === 1 ? " task" : " tasks"), {
+        label: "Undo",
+        onClick: () => {
+            removed.forEach(({ task, index }) => restoreAt(tasks, task, index));
+            save("studenthub_tasks", tasks);
+            renderTasks();
+        }
+    });
+});
 
 // When a task changes state under a filter, let the click animation finish first
 function renderTasksAfter(li) {
@@ -422,7 +541,7 @@ function renderNotes(newNoteId) {
         });
 
         const deleteBtn = createElement("button",
-            "absolute top-1.5 right-1.5 grid size-7 place-items-center rounded-md text-coal/45 transition hover:bg-white/60 hover:text-coal");
+            "absolute top-1 right-1 grid size-8 place-items-center rounded-md text-coal/50 transition hover:bg-white/60 hover:text-coal");
         deleteBtn.type = "button";
         deleteBtn.setAttribute("aria-label", "Delete note: " + note.title);
         deleteBtn.appendChild(svgIcon("M6 6l12 12M18 6 6 18", "size-3.5"));
@@ -430,11 +549,19 @@ function renderNotes(newNoteId) {
             event.stopPropagation(); // don't also open the note for editing
 
             const finish = () => {
+                const index = notes.findIndex(n => n.id === note.id);
                 notes = notes.filter(n => n.id !== note.id);
                 if (editingId === note.id) resetNoteForm();
                 save("studenthub_notes", notes);
                 renderNotes();
-                showToast("Note deleted");
+                showToast("Note deleted", {
+                    label: "Undo",
+                    onClick: () => {
+                        restoreAt(notes, note, index);
+                        save("studenthub_notes", notes);
+                        renderNotes(note.id);
+                    }
+                });
             };
 
             if (animate) {
@@ -447,7 +574,7 @@ function renderNotes(newNoteId) {
         card.append(
             createElement("h3", "mb-1 pr-5 text-lg font-semibold", note.title),
             createElement("p", "text-[.93rem] whitespace-pre-wrap opacity-85", note.body),
-            createElement("span", "mt-2 block text-[.75rem] opacity-0 transition group-hover:opacity-60 group-focus-visible:opacity-60",
+            createElement("span", "mt-1.5 block font-hand text-lg leading-none opacity-0 transition group-hover:opacity-60 group-focus-visible:opacity-60",
                 "click to edit"),
             deleteBtn
         );
@@ -489,6 +616,16 @@ function resetNoteForm() {
 }
 
 cancelEditBtn.addEventListener("click", resetNoteForm);
+
+// Ctrl/Cmd + Enter saves the note, Esc cancels editing
+noteForm.addEventListener("keydown", event => {
+    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        noteForm.requestSubmit();
+    } else if (event.key === "Escape" && editingId) {
+        resetNoteForm();
+    }
+});
 
 noteForm.addEventListener("submit", event => {
     event.preventDefault();
@@ -536,7 +673,7 @@ function showToday() {
 
     const line = document.getElementById("todayLine");
     line.textContent = date + " · ";
-    line.appendChild(createElement("strong", "font-medium text-accent", greeting));
+    line.appendChild(createElement("strong", "font-hand text-[1.45rem] leading-none font-semibold text-accent not-italic", greeting));
 }
 
 showToday();
@@ -949,10 +1086,18 @@ function renderLinks(newLinkId) {
         deleteBtn.appendChild(svgIcon("M6 6l12 12M18 6 6 18"));
         deleteBtn.addEventListener("click", () => {
             removeWithAnimation(li, () => {
+                const linkIndex = links.findIndex(l => l.id === link.id);
                 links = links.filter(l => l.id !== link.id);
                 save(LINK_KEY, links);
                 renderLinks();
-                showToast("Link deleted");
+                showToast("Link deleted", {
+                    label: "Undo",
+                    onClick: () => {
+                        restoreAt(links, link, linkIndex);
+                        save(LINK_KEY, links);
+                        renderLinks(link.id);
+                    }
+                });
             });
         });
 
