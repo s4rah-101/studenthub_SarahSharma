@@ -18,13 +18,14 @@ const app = express();
 // ----- Security and parsing -----
 app.use(helmet());
 
-// Only the StudentHub frontend(s) may call this API from a browser.
-// CLIENT_ORIGIN is a comma-separated list, e.g.
-//   https://studenthub-sarah.vercel.app,http://localhost:5173
-const allowedOrigins = (process.env.CLIENT_ORIGIN || "http://localhost:5173")
-    .split(",")
-    .map(origin => origin.trim().replace(/\/$/, ""))
-    .filter(Boolean);
+// Only the StudentHub frontend(s) may call this API from a browser:
+// the deployed frontend (CLIENT_ORIGIN, comma-separated if several)
+// plus the local Vite dev server.
+const LOCAL_FRONTEND = "http://localhost:5173";
+const allowedOrigins = [
+    ...(process.env.CLIENT_ORIGIN || "").split(",").map(origin => origin.trim().replace(/\/$/, "")),
+    LOCAL_FRONTEND
+].filter(Boolean);
 
 app.use(cors({
     origin(origin, callback) {
