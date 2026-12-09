@@ -4,6 +4,8 @@ import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import BackToTop from "./components/BackToTop";
 import ScrollToTop from "./components/ScrollToTop";
+import ScrollProgress from "./components/ScrollProgress";
+import PageTransition from "./components/PageTransition";
 import { GuestOnlyRoute, PageLoader, ProtectedRoute } from "./components/ProtectedRoute";
 import { useAuth } from "./context/AuthContext";
 import Home from "./pages/Home";
@@ -34,9 +36,11 @@ export default function App() {
     return (
         <>
             <ScrollToTop />
+            <ScrollProgress />
             <Navbar theme={theme} onToggleTheme={toggleTheme} />
 
             {/* Only the matching page renders; the navbar and footer stay */}
+            <PageTransition>
             <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/about" element={<About />} />
@@ -56,6 +60,7 @@ export default function App() {
 
                 <Route path="*" element={<NotFound />} />
             </Routes>
+            </PageTransition>
 
             <Footer />
             <BackToTop />

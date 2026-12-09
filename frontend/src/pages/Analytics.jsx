@@ -1,4 +1,6 @@
+import { useRef } from "react";
 import { Link } from "react-router-dom";
+import { usePageAnimations } from "../hooks/usePageAnimations";
 import { useAuth } from "../context/AuthContext";
 import { useApiList } from "../hooks/useApiList";
 import { getEntries } from "../api/entries";
@@ -28,6 +30,9 @@ export default function Analytics() {
     const tasks = useApiList(getTasks);
 
     const loading = entries.status === "loading" || tasks.status === "loading";
+    const pageRef = useRef(null);
+    // Re-run once the data is in, so the charts animate in as they appear
+    usePageAnimations(pageRef, [loading]);
     const failed = entries.status === "error" ? entries : tasks.status === "error" ? tasks : null;
 
     const focusHistory = getFocusHistory(user._id);
@@ -69,10 +74,10 @@ export default function Analytics() {
     ];
 
     return (
-        <main className="pt-32 pb-20 md:pt-36 md:pb-28">
+        <main ref={pageRef} className="pt-32 pb-20 md:pt-36 md:pb-28">
             <div className="mx-auto w-[90%] max-w-6xl">
 
-                <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between" data-reveal>
                     <div>
                         <span className="eyebrow">your insights</span>
                         <h1 className="section-title">Analytics</h1>
@@ -92,7 +97,7 @@ export default function Analytics() {
                 ) : (
                     <>
                         {/* Headline numbers */}
-                        <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
+                        <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4" data-stagger>
                             {tiles.map(tile => (
                                 <div key={tile.label} className="card min-w-0 px-5 py-5 sm:px-6">
                                     <p className="flex items-center gap-2 text-sm text-muted">
@@ -106,7 +111,7 @@ export default function Analytics() {
                             ))}
                         </div>
 
-                        <div className="mt-6 grid gap-6 lg:grid-cols-3">
+                        <div className="mt-6 grid gap-6 lg:grid-cols-3" data-stagger>
                             <MoneyByMonthChart rows={moneyByMonth(entries.items, 6)} />
                             <CategoryBreakdown entries={entries.items} />
                             <DailySpendingChart rows={dailySpending(entries.items, 30)} />

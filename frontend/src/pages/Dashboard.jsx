@@ -51,7 +51,7 @@ export default function Dashboard() {
         <main ref={pageRef} className="pt-32 pb-20 md:pt-36 md:pb-28">
             <div className="mx-auto w-[90%] max-w-6xl">
 
-                <header className="flex flex-col items-center text-center">
+                <header className="flex flex-col items-center text-center" data-stagger>
                     <span className="eyebrow">{date}</span>
                     <h1 className="section-title">
                         {isNew ? "Welcome" : greeting}, {firstName}
@@ -80,17 +80,17 @@ export default function Dashboard() {
                     focusSessions={focusSessions}
                     balance={entries.status === "ready" ? summarize(entries.items).balance : null} />
 
-                <div className="mt-7 grid gap-6 lg:grid-cols-2">
+                <div className="mt-7 grid gap-6 lg:grid-cols-2" data-stagger>
                     <TaskManager list={tasks} />
                     <StickyNotes list={notes} />
                 </div>
 
-                <div className="mt-6">
+                <div className="mt-6" data-reveal>
                     <ExpenseTracker list={entries} />
                 </div>
 
                 {/* Focus tools: saved in this browser, per account */}
-                <div className="mt-6 grid gap-6 lg:grid-cols-3">
+                <div className="mt-6 grid gap-6 lg:grid-cols-3" data-stagger>
                     <PomodoroTimer onSessionsChange={setFocusSessions} />
                     <HabitTracker />
                     <QuickLinks />
