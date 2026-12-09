@@ -49,7 +49,7 @@ function newId() {
 // Small pop-up message in the corner
 const toastContainer = document.getElementById("toastContainer");
 
-function showToast(message, icon = "✨") {
+function showToast(message, icon = "✓") {
     const toast = createElement("div", "toast");
     toast.append(createElement("span", "toast-icon", icon), createElement("span", "", message));
     toastContainer.appendChild(toast);
@@ -61,8 +61,8 @@ function showToast(message, icon = "✨") {
 
     if (animate) {
         gsap.timeline({ onComplete: () => toast.remove() })
-            .from(toast, { x: 80, opacity: 0, duration: 0.45, ease: "back.out(1.7)" })
-            .to(toast, { x: 80, opacity: 0, duration: 0.35, ease: "power2.in" }, "+=2.2");
+            .from(toast, { y: 16, opacity: 0, duration: 0.35, ease: "power2.out" })
+            .to(toast, { y: 8, opacity: 0, duration: 0.3, ease: "power2.in" }, "+=2.2");
     } else {
         setTimeout(() => toast.remove(), 2600);
     }
@@ -79,7 +79,7 @@ const themeIcon = themeToggle.querySelector(".theme-icon");
 function applyTheme(theme) {
     const isDark = theme === "dark";
     document.body.classList.toggle("dark", isDark);
-    themeIcon.textContent = isDark ? "☀️" : "🌙";
+    themeIcon.textContent = isDark ? "☀" : "☾";
 }
 
 applyTheme(localStorage.getItem("studenthub_theme"));
@@ -90,9 +90,9 @@ themeToggle.addEventListener("click", () => {
 
     if (animate) {
         gsap.timeline()
-            .to(themeIcon, { rotate: 180, scale: 0, duration: 0.25, ease: "power2.in" })
+            .to(themeIcon, { rotate: 90, opacity: 0, duration: 0.2, ease: "power2.in" })
             .add(() => applyTheme(next))
-            .fromTo(themeIcon, { rotate: -180, scale: 0 }, { rotate: 0, scale: 1, duration: 0.4, ease: "back.out(2)" });
+            .fromTo(themeIcon, { rotate: -90, opacity: 0 }, { rotate: 0, opacity: 1, duration: 0.3, ease: "power2.out" });
     } else {
         applyTheme(next);
     }
@@ -205,8 +205,8 @@ function setStat(element, value) {
     element.textContent = value;
 
     if (animate) {
-        gsap.fromTo(element, { scale: 1.4, color: "#06b6d4" },
-            { scale: 1, color: "", duration: 0.5, ease: "back.out(2)", clearProps: "color" });
+        gsap.fromTo(element, { y: -6, opacity: 0.4 },
+            { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" });
     }
 }
 
@@ -268,10 +268,10 @@ function renderTasks(newTaskId) {
             task.completed = checkbox.checked;
             save("studenthub_tasks", tasks);
 
-            if (task.completed) showToast("Nice! Task completed", "🎉");
+            if (task.completed) showToast("Nice, one less thing to do");
 
             if (animate) {
-                gsap.fromTo(li, { scale: 0.96 }, { scale: 1, duration: 0.4, ease: "back.out(3)" });
+                gsap.fromTo(li, { x: 4 }, { x: 0, duration: 0.3, ease: "power2.out" });
             }
 
             renderTasksAfter(li);
@@ -287,7 +287,7 @@ function renderTasks(newTaskId) {
                 tasks = tasks.filter(t => t.id !== task.id);
                 save("studenthub_tasks", tasks);
                 renderTasks();
-                showToast("Task deleted", "🗑️");
+                showToast("Task deleted", "×");
             });
         });
 
@@ -296,7 +296,7 @@ function renderTasks(newTaskId) {
         taskList.appendChild(li);
 
         if (animate && task.id === newTaskId) {
-            gsap.from(li, { y: -20, opacity: 0, scale: 0.9, duration: 0.5, ease: "back.out(1.8)" });
+            gsap.from(li, { y: -10, opacity: 0, duration: 0.4, ease: "power2.out" });
         }
     });
 
@@ -333,7 +333,7 @@ taskForm.addEventListener("submit", event => {
 
     save("studenthub_tasks", tasks);
     renderTasks(task.id);
-    showToast("Task added", "📌");
+    showToast("Task added", "+");
 });
 
 function setFilter(filter) {
@@ -377,11 +377,11 @@ function renderNotes(newNoteId) {
                 if (editingId === note.id) resetNoteForm();
                 save("studenthub_notes", notes);
                 renderNotes();
-                showToast("Note deleted", "🗑️");
+                showToast("Note deleted", "×");
             };
 
             if (animate) {
-                gsap.to(card, { scale: 0.8, rotate: -4, opacity: 0, duration: 0.35, ease: "power2.in", onComplete: finish });
+                gsap.to(card, { y: 10, opacity: 0, duration: 0.3, ease: "power2.in", onComplete: finish });
             } else {
                 finish();
             }
@@ -396,7 +396,7 @@ function renderNotes(newNoteId) {
         notesContainer.appendChild(card);
 
         if (animate && note.id === newNoteId) {
-            gsap.from(card, { scale: 0.6, rotate: 6, opacity: 0, duration: 0.6, ease: "back.out(1.7)" });
+            gsap.from(card, { y: -12, rotate: -4, opacity: 0, duration: 0.5, ease: "power3.out" });
         }
     });
 
@@ -441,12 +441,12 @@ noteForm.addEventListener("submit", event => {
         existing.title = title;
         existing.body = body;
         animateId = existing.id;
-        showToast("Note updated", "✏️");
+        showToast("Note updated", "✎");
     } else {
         const note = { id: newId(), title, body };
         notes.unshift(note);
         animateId = note.id;
-        showToast("Note created", "🗒️");
+        showToast("Note created", "+");
     }
 
     resetNoteForm();
@@ -456,6 +456,21 @@ noteForm.addEventListener("submit", event => {
 
 renderTasks();
 renderNotes();
+
+// ---------- Today's date + greeting ----------
+
+function showToday() {
+    const now = new Date();
+    const hour = now.getHours();
+    const greeting = hour < 12 ? "good morning" : hour < 17 ? "good afternoon" : "good evening";
+    const date = now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+
+    const line = document.getElementById("todayLine");
+    line.textContent = date + " · ";
+    line.appendChild(createElement("strong", "", greeting));
+}
+
+showToday();
 
 
 // =====================================================
@@ -475,93 +490,71 @@ if (!animate || !window.ScrollTrigger) {
 } else {
     document.documentElement.classList.add("gsap-ready");
 
-    // ---------- Hero intro ----------
-    const intro = gsap.timeline({ defaults: { ease: "power4.out" } });
+    // ---------- Hero intro (short and calm) ----------
+    const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
 
     intro
-        .from(".navbar", { y: -100, opacity: 0, duration: 0.9 })
-        .from(".badge", { y: 20, opacity: 0, duration: 0.6 }, "-=0.4")
-        .from(".hero-title .line", { yPercent: 110, opacity: 0, duration: 1, stagger: 0.12 }, "-=0.3")
-        .from(".hero-text", { y: 30, opacity: 0, duration: 0.8 }, "-=0.6")
-        .from(".hero-buttons > *", { y: 30, opacity: 0, duration: 0.6, stagger: 0.1 }, "-=0.5")
-        .from(".dashboard-preview", { x: 80, rotateY: -25, opacity: 0, duration: 1.2 }, "-=1")
-        .from(".dashboard-preview .card", { scale: 0.7, opacity: 0, duration: 0.6, stagger: 0.1, ease: "back.out(1.7)" }, "-=0.8")
-        .from(".mini-bar span", { width: 0, duration: 1, stagger: 0.1, ease: "power2.out" }, "-=0.4")
-        .from(".scroll-hint", { opacity: 0, y: -10, duration: 0.6 }, "-=0.5");
+        .from(".navbar", { y: -30, opacity: 0, duration: 0.6 })
+        .from(".badge", { y: 12, opacity: 0, duration: 0.5 }, "-=0.3")
+        .from(".hero-title .line", { y: 24, opacity: 0, duration: 0.7, stagger: 0.1 }, "-=0.3")
+        .from(".hero-text", { y: 16, opacity: 0, duration: 0.6 }, "-=0.4")
+        .from(".hero-buttons > *", { y: 16, opacity: 0, duration: 0.5, stagger: 0.08 }, "-=0.4")
+        .from(".dashboard-preview", { y: 30, opacity: 0, duration: 0.8 }, "-=0.7")
+        .from(".mini-bar span", { width: 0, duration: 0.9, stagger: 0.08, ease: "power2.out" }, "-=0.3")
+        .from(".margin-note", { opacity: 0, x: -10, duration: 0.6 }, "-=0.4");
 
-    // Gentle floating of the preview cards
-    gsap.utils.toArray(".dashboard-preview .card").forEach((card, i) => {
-        gsap.to(card, {
-            y: i % 2 ? 8 : -8,
-            duration: 2.4 + i * 0.3,
-            repeat: -1,
-            yoyo: true,
-            ease: "sine.inOut",
-            delay: 1.8
-        });
-    });
+    // Hand-drawn underline draws itself in, like a pen stroke
+    const underline = document.querySelector(".underline path");
+    if (underline) {
+        const length = underline.getTotalLength();
+        gsap.fromTo(underline,
+            { strokeDasharray: length, strokeDashoffset: length },
+            { strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut", delay: 0.9 });
+    }
 
-    // Drifting background blobs
-    gsap.to(".blob1", { x: 120, y: 80, duration: 14, repeat: -1, yoyo: true, ease: "sine.inOut" });
-    gsap.to(".blob2", { x: -100, y: -120, duration: 16, repeat: -1, yoyo: true, ease: "sine.inOut" });
-    gsap.to(".blob3", { x: 80, y: -60, scale: 1.2, duration: 12, repeat: -1, yoyo: true, ease: "sine.inOut" });
-
-    // ---------- Scroll progress bar ----------
-    gsap.to(".scroll-progress", {
-        scaleX: 1,
-        ease: "none",
-        scrollTrigger: { start: 0, end: "max", scrub: 0.3 }
-    });
-
-    // ---------- Hero parallax while scrolling away ----------
-    gsap.to(".hero-content", {
-        y: -80, opacity: 0.2, ease: "none",
-        scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true }
-    });
-
-    gsap.to(".dashboard-preview", {
-        y: -140, ease: "none",
-        scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true }
+    // Other doodles draw in when they scroll into view
+    document.querySelectorAll(".draw path").forEach(path => {
+        const length = path.getTotalLength();
+        gsap.fromTo(path,
+            { strokeDasharray: length, strokeDashoffset: length },
+            {
+                strokeDashoffset: 0, duration: 1, ease: "power2.inOut", delay: 0.2,
+                scrollTrigger: { trigger: path.closest("svg"), start: "top 85%" }
+            });
     });
 
     // ---------- Section headings ----------
     gsap.utils.toArray(".eyebrow, .section-title, .dashboard-subtitle, .about-text, .cta p").forEach(element => {
         gsap.from(element, {
-            y: 40, opacity: 0, duration: 0.9, ease: "power3.out",
-            scrollTrigger: { trigger: element, start: "top 88%" }
+            y: 20, opacity: 0, duration: 0.7, ease: "power2.out",
+            scrollTrigger: { trigger: element, start: "top 90%" }
         });
     });
 
     // ---------- Staggered groups ----------
-    // Hide first, then animate each batch in as it scrolls into view
-    function revealGroup(selector, from = {}) {
-        gsap.set(selector, { y: 60, opacity: 0, ...from });
+    // Hide first, then fade each batch up as it scrolls into view
+    function revealGroup(selector) {
+        gsap.set(selector, { y: 24, opacity: 0 });
 
         ScrollTrigger.batch(selector, {
-            start: "top 90%",
+            start: "top 92%",
             once: true,
             onEnter: batch => gsap.to(batch, {
-                y: 0, opacity: 1, rotate: 0, scale: 1,
-                duration: 0.8, stagger: 0.12, ease: "power3.out", overwrite: true
+                y: 0, opacity: 1, duration: 0.6, stagger: 0.08, ease: "power2.out", overwrite: true
             })
         });
     }
 
     revealGroup(".feature-card");
-    revealGroup(".testimonial", { rotate: 2 });
-    revealGroup(".stats-card", { scale: 0.9 });
-    revealGroup(".panel", { y: 80 });
-    revealGroup(".stat-card", { y: 40 });
-    revealGroup(".footer-column", { y: 30 });
+    revealGroup(".testimonial");
+    revealGroup(".stats-card");
+    revealGroup(".panel");
+    revealGroup(".stat-card");
+    revealGroup(".footer-column");
 
     gsap.from(".progress-wrap", {
-        scaleX: 0.6, opacity: 0, duration: 0.8, ease: "power3.out",
-        scrollTrigger: { trigger: ".progress-wrap", start: "top 90%" }
-    });
-
-    gsap.from(".cta .primary-btn", {
-        scale: 0.6, opacity: 0, duration: 0.8, ease: "elastic.out(1, 0.5)",
-        scrollTrigger: { trigger: ".cta", start: "top 75%" }
+        y: 20, opacity: 0, duration: 0.6, ease: "power2.out",
+        scrollTrigger: { trigger: ".progress-wrap", start: "top 92%" }
     });
 
     // ---------- Counters ----------
@@ -572,68 +565,18 @@ if (!animate || !window.ScrollTrigger) {
 
         gsap.to(state, {
             value: target,
-            duration: 2,
+            duration: 1.6,
             ease: "power2.out",
             scrollTrigger: { trigger: counter, start: "top 90%", once: true },
             onUpdate: () => { counter.textContent = Math.round(state.value) + suffix; }
         });
     });
 
-    // ---------- Pointer effects (desktop only) ----------
-    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-
-    if (finePointer) {
-        // 3D tilt on cards
-        document.querySelectorAll(".tilt").forEach(card => {
-            card.addEventListener("pointermove", event => {
-                const rect = card.getBoundingClientRect();
-                const x = (event.clientX - rect.left) / rect.width - 0.5;
-                const y = (event.clientY - rect.top) / rect.height - 0.5;
-
-                gsap.to(card, {
-                    rotateY: x * 12, rotateX: -y * 12, transformPerspective: 900,
-                    duration: 0.4, ease: "power2.out"
-                });
-            });
-
-            card.addEventListener("pointerleave", () => {
-                gsap.to(card, { rotateX: 0, rotateY: 0, duration: 0.7, ease: "elastic.out(1, 0.5)" });
-            });
-        });
-
-        // Magnetic buttons follow the cursor slightly
-        document.querySelectorAll(".magnetic").forEach(button => {
-            button.addEventListener("pointermove", event => {
-                const rect = button.getBoundingClientRect();
-                gsap.to(button, {
-                    x: (event.clientX - rect.left - rect.width / 2) * 0.3,
-                    y: (event.clientY - rect.top - rect.height / 2) * 0.4,
-                    duration: 0.3, ease: "power2.out"
-                });
-            });
-
-            button.addEventListener("pointerleave", () => {
-                gsap.to(button, { x: 0, y: 0, duration: 0.6, ease: "elastic.out(1, 0.4)" });
-            });
-        });
-
-        // Soft glow that follows the cursor
-        const glow = document.querySelector(".cursor-glow");
-        const moveX = gsap.quickTo(glow, "x", { duration: 0.6, ease: "power3" });
-        const moveY = gsap.quickTo(glow, "y", { duration: 0.6, ease: "power3" });
-
-        window.addEventListener("pointermove", event => {
-            glow.classList.add("on");
-            moveX(event.clientX);
-            moveY(event.clientY);
-        });
-    }
-
     // Layout shifts (fonts, images) can move trigger points
     window.addEventListener("load", () => ScrollTrigger.refresh());
 }
 
 console.log(
-    "%c🎓 StudentHub Loaded Successfully!",
-    "color:#4f46e5; font-size:16px; font-weight:bold;"
+    "%cStudentHub loaded",
+    "color:#E2573B; font-size:14px;"
 );
