@@ -6,7 +6,8 @@
 //   3. Mobile menu + navbar
 //   4. Dashboard: tasks, notes, stats, progress
 //   5. Pomodoro timer
-//   6. GSAP animations (only if GSAP loaded)
+//   6. Habit tracker
+//   7. GSAP animations (only if GSAP loaded)
 // =====================================================
 
 const hasGSAP = typeof window.gsap !== "undefined";
@@ -741,6 +742,126 @@ if (pomo.endsAt) {
     }
 }
 renderPomo();
+
+
+// =====================================================
+// HABIT TRACKER
+// A fixed list of daily habits. Click to tick one off.
+// Saved: today's date + the ticked habits. When the date
+// changes (midnight) the ticks are cleared automatically.
+// =====================================================
+
+const HABIT_KEY = "studenthub_habits";
+const HABITS = [
+    { id: "read", name: "Read for 20 minutes", icon: "M4 5.5A1.5 1.5 0 0 1 5.5 4H19v14H5.5A1.5 1.5 0 0 0 4 19.5zM4 19.5A1.5 1.5 0 0 0 5.5 21H19v-3" },
+    { id: "exercise", name: "Exercise", icon: "M3 12h4l3-8 4 16 3-8h4" },
+    { id: "water", name: "Drink 8 glasses of water", icon: "M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" },
+    { id: "revise", name: "Revise today's lectures", icon: "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" },
+    { id: "sleep", name: "Sleep before midnight", icon: "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" }
+];
+
+const habitList = document.getElementById("habitList");
+const habitSummary = document.getElementById("habitSummary");
+const habitFill = document.getElementById("habitFill");
+const habitBar = document.getElementById("habitBar");
+
+const savedHabits = loadObject(HABIT_KEY);
+const habitState = {
+    date: typeof savedHabits.date === "string" ? savedHabits.date : todayKey(),
+    done: Array.isArray(savedHabits.done) ? savedHabits.done.filter(id => HABITS.some(h => h.id === id)) : []
+};
+
+function saveHabits() {
+    localStorage.setItem(HABIT_KEY, JSON.stringify(habitState));
+}
+
+// New day: clear yesterday's ticks
+function rollHabitDay() {
+    const today = todayKey();
+    if (habitState.date !== today) {
+        habitState.date = today;
+        habitState.done = [];
+        saveHabits();
+        return true;
+    }
+    return false;
+}
+
+function renderHabits() {
+    habitList.innerHTML = "";
+
+    HABITS.forEach(habit => {
+        const isDone = habitState.done.includes(habit.id);
+        const li = createElement("li");
+
+        const button = createElement("button",
+            "group flex w-full items-center gap-3 rounded-xl border border-line px-3.5 py-3 text-left transition " +
+            "hover:border-muted aria-pressed:border-transparent aria-pressed:bg-sage aria-pressed:text-coal");
+        button.type = "button";
+        button.setAttribute("aria-pressed", String(isDone));
+
+        // Round tick box
+        const tick = createElement("span",
+            "grid size-6 shrink-0 place-items-center rounded-full border-2 border-line text-transparent transition " +
+            "group-aria-pressed:border-coal group-aria-pressed:bg-coal group-aria-pressed:text-sage");
+        tick.appendChild(svgIcon("M5 12.5l4.5 4.5L19 7.5", "size-3.5 stroke-[2.6]"));
+
+        const name = createElement("span", "flex-1 font-medium", habit.name);
+        const icon = svgIcon(habit.icon, "size-[18px] opacity-50");
+
+        button.append(tick, name, icon);
+        button.addEventListener("click", () => toggleHabit(habit.id));
+
+        li.appendChild(button);
+        habitList.appendChild(li);
+    });
+
+    const count = habitState.done.length;
+    const percent = Math.round((count / HABITS.length) * 100);
+    habitSummary.textContent = count + " of " + HABITS.length + " done";
+    habitFill.style.width = percent + "%";
+    habitBar.setAttribute("aria-valuenow", percent);
+}
+
+function toggleHabit(id) {
+    rollHabitDay();
+
+    if (habitState.done.includes(id)) {
+        habitState.done = habitState.done.filter(doneId => doneId !== id);
+    } else {
+        habitState.done.push(id);
+        if (habitState.done.length === HABITS.length) showToast("All habits done today. Nice work!");
+    }
+
+    saveHabits();
+    renderHabits();
+
+    if (animate) {
+        const index = HABITS.findIndex(habit => habit.id === id);
+        const tick = habitList.children[index].querySelector("span");
+        gsap.fromTo(tick, { scale: 0.6 }, { scale: 1, duration: 0.4, ease: "back.out(2.5)" });
+    }
+}
+
+document.getElementById("habitReset").addEventListener("click", () => {
+    habitState.done = [];
+    habitState.date = todayKey();
+    saveHabits();
+    renderHabits();
+    showToast("Habits reset for today");
+});
+
+// Check for midnight while the page stays open
+function checkHabitDay() {
+    if (rollHabitDay()) renderHabits();
+}
+setInterval(checkHabitDay, 60 * 1000);
+document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) checkHabitDay();
+});
+
+rollHabitDay();
+renderHabits();
 
 
 // =====================================================

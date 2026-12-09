@@ -390,8 +390,8 @@
                     <h2 class="panel-title">Pomodoro Timer</h2>
 
                     <div class="flex gap-1.5" role="group" aria-label="Timer mode">
-                        <button type="button" class="pomo-mode pill active" data-mode="focus">Focus &middot; 25 min</button>
-                        <button type="button" class="pomo-mode pill" data-mode="break">Break &middot; 5 min</button>
+                        <button type="button" class="pomo-mode pill active" data-mode="focus">Focus</button>
+                        <button type="button" class="pomo-mode pill" data-mode="break">Break</button>
                     </div>
 
                     <!-- Countdown with a progress ring -->
@@ -420,6 +420,29 @@
                             <strong id="pomoCount" class="font-display text-2xl font-medium tabular-nums">0</strong>
                         </span>
                     </div>
+
+                </div>
+
+                <!-- Habit Tracker -->
+                <div class="panel" id="habits">
+
+                    <div class="mb-5 flex items-baseline justify-between gap-3">
+                        <h2 class="panel-title mb-0">Habit Tracker</h2>
+                        <button id="habitReset" type="button" class="text-sm text-muted underline-offset-4 transition hover:text-accent hover:underline">Reset</button>
+                    </div>
+
+                    <div class="flex items-baseline justify-between text-sm">
+                        <span class="text-muted">Today</span>
+                        <span id="habitSummary" class="font-medium tabular-nums">0 of 5 done</span>
+                    </div>
+                    <div class="mt-2.5 h-2 overflow-hidden rounded-full bg-paper" role="progressbar" aria-label="Habits done today"
+                        aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="habitBar">
+                        <div id="habitFill" class="h-full w-0 rounded-full bg-[#7FA670] transition-[width] duration-500"></div>
+                    </div>
+
+                    <ul id="habitList" class="mt-5 flex flex-col gap-2"></ul>
+
+                    <p class="mt-auto pt-5 text-xs text-muted">Ticks reset automatically at midnight.</p>
 
                 </div>
 
