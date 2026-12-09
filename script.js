@@ -42,6 +42,19 @@ function createElement(tag, className, text) {
     return element;
 }
 
+// Small line icon built with DOM methods (no innerHTML)
+function svgIcon(pathData) {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("class", "ico");
+    svg.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", pathData);
+    svg.appendChild(path);
+    return svg;
+}
+
 function newId() {
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
@@ -49,9 +62,9 @@ function newId() {
 // Small pop-up message in the corner
 const toastContainer = document.getElementById("toastContainer");
 
-function showToast(message, icon = "✓") {
+function showToast(message) {
     const toast = createElement("div", "toast");
-    toast.append(createElement("span", "toast-icon", icon), createElement("span", "", message));
+    toast.append(createElement("span", "toast-dot"), createElement("span", "", message));
     toastContainer.appendChild(toast);
 
     // Keep at most 3 toasts on screen
@@ -79,7 +92,6 @@ const themeIcon = themeToggle.querySelector(".theme-icon");
 function applyTheme(theme) {
     const isDark = theme === "dark";
     document.body.classList.toggle("dark", isDark);
-    themeIcon.textContent = isDark ? "☀" : "☾";
 }
 
 applyTheme(localStorage.getItem("studenthub_theme"));
@@ -279,7 +291,8 @@ function renderTasks(newTaskId) {
 
         const text = createElement("span", "task-text", task.text);
 
-        const deleteBtn = createElement("button", "delete-btn icon-btn", "✕");
+        const deleteBtn = createElement("button", "delete-btn icon-btn");
+        deleteBtn.appendChild(svgIcon("M6 6l12 12M18 6 6 18"));
         deleteBtn.type = "button";
         deleteBtn.setAttribute("aria-label", "Delete task: " + task.text);
         deleteBtn.addEventListener("click", () => {
@@ -287,7 +300,7 @@ function renderTasks(newTaskId) {
                 tasks = tasks.filter(t => t.id !== task.id);
                 save("studenthub_tasks", tasks);
                 renderTasks();
-                showToast("Task deleted", "×");
+                showToast("Task deleted");
             });
         });
 
@@ -333,7 +346,7 @@ taskForm.addEventListener("submit", event => {
 
     save("studenthub_tasks", tasks);
     renderTasks(task.id);
-    showToast("Task added", "+");
+    showToast("Task added");
 });
 
 function setFilter(filter) {
@@ -377,7 +390,7 @@ function renderNotes(newNoteId) {
                 if (editingId === note.id) resetNoteForm();
                 save("studenthub_notes", notes);
                 renderNotes();
-                showToast("Note deleted", "×");
+                showToast("Note deleted");
             };
 
             if (animate) {
@@ -441,12 +454,12 @@ noteForm.addEventListener("submit", event => {
         existing.title = title;
         existing.body = body;
         animateId = existing.id;
-        showToast("Note updated", "✎");
+        showToast("Note updated");
     } else {
         const note = { id: newId(), title, body };
         notes.unshift(note);
         animateId = note.id;
-        showToast("Note created", "+");
+        showToast("Note created");
     }
 
     resetNoteForm();

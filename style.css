@@ -111,6 +111,18 @@ a, button{
     white-space:nowrap;
 }
 
+/* Line icons (inline SVG) */
+.ico{
+    width:20px;
+    height:20px;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:1.6;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    flex-shrink:0;
+}
+
 /* Hand-drawn underline under a word */
 .scribble{
     position:relative;
@@ -270,8 +282,22 @@ a, button{
 }
 
 .theme-icon{
-    display:inline-block;
-    line-height:1;
+    display:grid;
+    place-items:center;
+}
+
+.theme-icon .ico{
+    width:19px;
+    height:19px;
+}
+
+.icon-sun,
+body.dark .icon-moon{
+    display:none;
+}
+
+body.dark .icon-sun{
+    display:block;
 }
 
 .nav-btn{
@@ -511,8 +537,14 @@ a, button{
 .card:nth-child(4){ background:var(--lilac); }
 
 .card-icon{
-    font-size:1.3rem;
-    margin-bottom:4px;
+    display:block;
+    margin-bottom:8px;
+    color:#23201C;
+}
+
+.card-icon .ico{
+    width:22px;
+    height:22px;
 }
 
 .card h4{
@@ -670,12 +702,17 @@ a, button{
 .icon{
     display:grid;
     place-items:center;
-    width:54px;
-    height:54px;
+    width:52px;
+    height:52px;
     margin-bottom:22px;
     border-radius:50%;
-    font-size:1.5rem;
+    color:#23201C;
     transition:rotate .4s var(--ease);
+}
+
+.icon .ico{
+    width:24px;
+    height:24px;
 }
 
 .feature-card:nth-child(1) .icon{ background:var(--sage); }
@@ -772,10 +809,13 @@ a, button{
     translate:0 -3px;
 }
 
-.stars{
+.quote-mark{
+    display:block;
+    height:34px;
+    font-family:var(--font-display);
+    font-size:4rem;
+    line-height:1;
     color:var(--accent);
-    font-size:1rem;
-    letter-spacing:2px;
 }
 
 .testimonial p{
@@ -941,7 +981,8 @@ footer{
     border-radius:50%;
     background:var(--surface);
     color:var(--text);
-    font-size:1.1rem;
+    display:grid;
+    place-items:center;
     cursor:pointer;
     box-shadow:var(--shadow);
     opacity:0;
@@ -985,9 +1026,11 @@ footer{
     box-shadow:var(--shadow);
 }
 
-.toast-icon{
-    color:var(--accent);
-    font-weight:700;
+.toast-dot{
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:var(--accent);
 }
 
 /* =======================
@@ -1374,8 +1417,12 @@ footer{
     border:none;
     border-radius:8px;
     color:var(--muted);
-    font-size:.85rem;
     opacity:.6;
+}
+
+.icon-btn .ico{
+    width:15px;
+    height:15px;
 }
 
 .icon-btn:hover{
@@ -1496,17 +1543,14 @@ body::before{
 }
 
 .perks li::before{
-    content:"✓";
-    display:grid;
-    place-items:center;
-    width:22px;
-    height:22px;
-    border:1.5px solid var(--accent);
-    border-radius:50% 45% 50% 40%;
-    color:var(--accent);
-    font-size:.75rem;
-    font-weight:700;
-    rotate:-6deg;
+    /* small hand-drawn style tick made from two borders */
+    content:"";
+    width:5px;
+    height:10px;
+    margin:0 4px 3px 2px;
+    border-right:2px solid var(--accent);
+    border-bottom:2px solid var(--accent);
+    rotate:40deg;
 }
 
 /* Hand-written aside next to the CTA button */
