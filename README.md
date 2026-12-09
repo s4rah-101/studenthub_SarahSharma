@@ -29,10 +29,10 @@ StudentHub is designed to simplify student life by providing a unified platform 
 
 ### 🎯 Modern Landing Page
 
-* Professional SaaS-inspired UI
-* Clean and minimal design
-* Glassmorphism navigation bar
-* Gradient backgrounds and modern styling
+* Calm "paper notebook" look: warm ruled paper, ink text and soft stationery colours
+* Serif headings (Fraunces) with clean body text (DM Sans)
+* Hand-drawn touches: pen underline, circled words, doodles and margin notes
+* Index cards and sticky notes held down with "tape"
 
 ### 📱 Fully Responsive Design
 
@@ -46,6 +46,9 @@ StudentHub is designed to simplify student life by providing a unified platform 
 * **Task Manager** – add tasks (button or Enter key), tick them off, delete them
 * **Sticky Notes** – create, edit and delete notes
 * **Live stats** – total tasks, completed tasks and note count update instantly
+* **Progress bar** – shows the share of tasks completed
+* **Task filters** – All / Active / Done
+* **Today line** – today's date with a time-of-day greeting
 * **Persistent data** – tasks and notes are saved in `localStorage`, so they survive page refreshes
 * User input is rendered with `textContent` (never `innerHTML`) so typed HTML can't break the page
 
@@ -61,11 +64,11 @@ StudentHub is designed to simplify student life by providing a unified platform 
 * Dynamic number transitions
 * Engaging user interface
 
-### ✨ Scroll Animations
+### ✨ Subtle Animations (GSAP)
 
-* Reveal-on-scroll effects
-* Smooth section transitions
-* Improved visual experience
+* Gentle fade-up reveals as you scroll
+* Doodles that draw themselves in like a pen stroke
+* Respects the "reduce motion" accessibility setting
 
 ### 💬 Testimonials Section
 
@@ -76,7 +79,7 @@ StudentHub is designed to simplify student life by providing a unified platform 
 
 * Lightweight implementation
 * Pure HTML, CSS, and JavaScript
-* No external frameworks required
+* No frameworks; only the small GSAP library for animations
 
 ---
 
@@ -145,15 +148,16 @@ StudentHub is designed to simplify student life by providing a unified platform 
 * HTML5
 * CSS3
 * JavaScript (ES6)
+* GSAP + ScrollTrigger (animations)
 
 ### Design Techniques
 
 * Flexbox
 * CSS Grid
-* Glassmorphism
 * Responsive Design
-* CSS Animations
-* Gradient Effects
+* CSS custom properties (light / dark themes)
+* Inline SVG doodles
+* CSS + GSAP animations
 
 ### Deployment
 
@@ -172,6 +176,7 @@ studenthub_SarahSharma/
 ├── index.html   # Page structure (landing page + dashboard)
 ├── style.css    # Layout, responsive rules and dark mode
 ├── script.js    # Theme toggle, animations, task manager, sticky notes
+├── screenshots/ # Images used in this README
 ├── .gitignore
 └── README.md
 ```
@@ -190,9 +195,9 @@ git clone https://github.com/s4rah-101/studenthub_SarahSharma.git
 
 ## 🎨 Design Decisions
 
-### Why Glassmorphism?
+### Why a Notebook Style?
 
-Glassmorphism provides a modern and premium user interface that aligns with current web design trends while maintaining readability and simplicity.
+Students already live in notebooks, so the design borrows from them: ruled paper, a red margin line, sticky notes and pen marks. Soft colours keep it calm to use every day, and the small hand-drawn details keep it fun without getting in the way.
 
 ### Why CSS Grid and Flexbox?
 
@@ -214,16 +219,25 @@ The dashboard needs to remember tasks and notes without a backend yet. `localSto
 
 ## 📸 Screenshots
 
-<img width="2850" height="1464" alt="Website_page1" src="https://github.com/user-attachments/assets/b4ac0411-ee35-4eb0-b8fc-f9ad3990b981" />
-<img width="2848" height="1460" alt="Website_page2" src="https://github.com/user-attachments/assets/cff26209-fb2f-4502-8256-edf9db0a867e" />
-<img width="2842" height="1464" alt="Website_page3" src="https://github.com/user-attachments/assets/0ea1d96c-55d5-4006-bbfb-787a204c54d1" />
-<img width="2842" height="1460" alt="Website_page4" src="https://github.com/user-attachments/assets/6e0bc3ca-4c3e-4619-b893-c82b868407f9" />
-<img width="2838" height="1454" alt="Website_page5" src="https://github.com/user-attachments/assets/0e5ae2c9-f3d5-4400-9b8f-af660cfdb703" />
-<img width="2850" height="1458" alt="image" src="https://github.com/user-attachments/assets/dd5d898b-376f-4565-a22a-f1b99438fed2" />
-<img width="2846" height="1462" alt="image" src="https://github.com/user-attachments/assets/9036991e-0490-4bc7-b6c5-15c80243c6fd" />
+### Home
+![Home page hero](screenshots/hero.png)
 
+### Student Dashboard
+![Dashboard with stats and progress](screenshots/dashboard.png)
+![Task manager and sticky notes](screenshots/dashboard-panels.png)
 
+### Features
+![Features and stats](screenshots/features.png)
 
+### Reviews
+![Student reviews](screenshots/reviews.png)
+
+### Dark Mode
+![Home page in dark mode](screenshots/dark.png)
+![Dashboard in dark mode](screenshots/dark-dashboard.png)
+
+### Mobile
+<img src="screenshots/mobile.png" alt="Home page on a phone" width="320">
 
 ---
 ## 📈 Learning Outcomes
