@@ -10,6 +10,8 @@ const { notFound, errorHandler } = require("./middleware/errorHandler");
 
 const authRoutes = require("./routes/auth");
 const expenseRoutes = require("./routes/expenses");
+const taskRoutes = require("./routes/tasks");
+const noteRoutes = require("./routes/notes");
 
 const app = express();
 
@@ -43,6 +45,8 @@ app.get("/", (req, res) => {
         endpoints: {
             auth: ["POST /api/auth/signup", "POST /api/auth/login", "GET /api/auth/me"],
             expenses: ["GET /api/expenses", "POST /api/expenses", "PUT /api/expenses/:id", "DELETE /api/expenses/:id"],
+            tasks: ["GET /api/tasks", "POST /api/tasks", "PUT /api/tasks/:id", "DELETE /api/tasks/:id", "DELETE /api/tasks/completed"],
+            notes: ["GET /api/notes", "POST /api/notes", "PUT /api/notes/:id", "DELETE /api/notes/:id"]
         }
     });
 });
@@ -66,6 +70,8 @@ app.use("/api", async (req, res, next) => {
 // ----- API routes -----
 app.use("/api/auth", authRoutes);
 app.use("/api/expenses", expenseRoutes);
+app.use("/api/tasks", taskRoutes);
+app.use("/api/notes", noteRoutes);
 
 // ----- Errors -----
 app.use(notFound);
