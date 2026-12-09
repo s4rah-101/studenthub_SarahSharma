@@ -7,3 +7,8 @@
 Thumbs.db
 .vscode/
 .claude/
+
+# Node / Vite
+node_modules/
+dist/
+.vercel/

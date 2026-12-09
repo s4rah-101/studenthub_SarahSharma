@@ -1,0 +1,329 @@
+/* =====================================================
+   StudentHub - global styles
+
+   Tailwind CSS v4 (installed with npm, built by Vite).
+   Layout, spacing and colours are Tailwind classes in the
+   components. This file holds:
+
+   1. Theme tokens (light + dark colours, fonts)
+   2. Reusable component classes built with @apply
+   3. Notebook paper background and decorative bits
+      (tape, doodles, red-pen strike-through, marquee)
+   4. Reduced-motion support
+===================================================== */
+
+@import "tailwindcss";
+
+/* Dark mode follows the "dark" class on <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* 1. THEME */
+
+:root {
+    --accent: #E2573B;
+    --accent-soft: #F6D9CF;
+    --bg: #F8F4EC;
+    --surface: #FFFDF8;
+    --text: #23201C;
+    --muted: #6B645B;
+    --line: #E3DCCF;
+    --rule: rgba(35, 32, 28, .05);
+    --shadow: 0 1px 0 rgba(35, 32, 28, .04), 0 8px 24px -12px rgba(35, 32, 28, .18);
+    --shadow-hover: 0 1px 0 rgba(35, 32, 28, .04), 0 16px 32px -14px rgba(35, 32, 28, .25);
+}
+
+.dark {
+    --accent: #F07B62;
+    --accent-soft: #4A2E27;
+    --bg: #191816;
+    --surface: #22201D;
+    --text: #EEE8DE;
+    --muted: #A69D90;
+    --line: #36332E;
+    --rule: rgba(255, 255, 255, .035);
+    --shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 10px 26px -14px rgba(0, 0, 0, .6);
+    --shadow-hover: 0 1px 0 rgba(0, 0, 0, .3), 0 18px 34px -14px rgba(0, 0, 0, .7);
+}
+
+/* Tailwind tokens point at the variables above, so every
+   colour switches automatically between light and dark */
+@theme inline {
+    --font-sans: "Figtree", system-ui, sans-serif;
+    --font-display: "Newsreader", Georgia, serif;
+    --font-hand: "Caveat", "Segoe Print", cursive;
+
+    --color-paper: var(--bg);
+    --color-surface: var(--surface);
+    --color-ink: var(--text);
+    --color-muted: var(--muted);
+    --color-line: var(--line);
+    --color-accent: var(--accent);
+    --color-accent-soft: var(--accent-soft);
+
+    /* Stationery pastels (same in both themes) */
+    --color-butter: #F7E3A1;
+    --color-sage: #CFE0C3;
+    --color-sky: #CFE0F1;
+    --color-lilac: #E3DAF2;
+    --color-coal: #23201C;
+
+    --shadow-soft: var(--shadow);
+    --shadow-soft-lg: var(--shadow-hover);
+
+    --animate-marquee: marquee 40s linear infinite;
+
+    @keyframes marquee {
+        to {
+            translate: -50% 0;
+        }
+    }
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 100px;
+    }
+
+    h1, h2, h3, h4 {
+        font-family: var(--font-display);
+        letter-spacing: -0.01em;
+    }
+
+    button:not(:disabled) {
+        cursor: pointer;
+    }
+
+    ::selection {
+        background: #F7E3A1;
+        color: #23201C;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+    }
+}
+
+/* 2. REUSABLE PIECES */
+
+@layer components {
+    .eyebrow {
+        @apply mb-2 inline-flex items-center gap-2.5 font-hand text-[1.5rem] leading-none font-semibold text-accent;
+    }
+
+    .eyebrow::before {
+        content: "";
+        @apply h-0.5 w-[22px] rounded bg-current;
+    }
+
+    .section-title {
+        @apply font-display text-[clamp(2rem,4vw,3rem)] leading-tight font-semibold text-ink;
+    }
+
+    .btn-primary {
+        @apply inline-flex items-center justify-center gap-2.5 rounded-xl bg-ink px-6 py-3.5 font-medium text-paper shadow-[3px_3px_0_var(--color-accent)] transition hover:-translate-x-px hover:-translate-y-px hover:shadow-[5px_5px_0_var(--color-accent)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0_var(--color-accent)];
+    }
+
+    .btn-secondary {
+        @apply inline-flex items-center justify-center rounded-xl border border-line bg-surface px-6 py-3.5 font-medium text-ink transition hover:border-muted;
+    }
+
+    .btn-dark {
+        @apply h-[50px] rounded-xl bg-ink px-5 text-[15px] font-medium whitespace-nowrap text-paper transition hover:bg-accent hover:text-white active:translate-y-px disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-ink disabled:hover:text-paper;
+    }
+
+    .btn-ghost {
+        @apply h-[50px] rounded-xl border border-line px-[18px] text-[15px] font-medium text-ink transition hover:border-muted disabled:cursor-not-allowed disabled:opacity-40;
+    }
+
+    .field {
+        @apply block w-full rounded-xl border border-line bg-paper px-4 py-3.5 text-base text-ink transition outline-none placeholder:text-muted/75 focus:border-accent focus:ring-[3px] focus:ring-accent-soft;
+    }
+
+    .panel {
+        @apply flex flex-col rounded-[18px] border border-line bg-surface p-[22px] text-left sm:p-[30px];
+    }
+
+    .panel-title {
+        @apply mb-5 flex items-center gap-3 font-display text-[1.6rem] leading-tight font-semibold text-ink;
+    }
+
+    .panel-icon {
+        @apply grid size-9 shrink-0 place-items-center rounded-full text-coal;
+    }
+
+    .pill {
+        @apply rounded-full border border-line px-3.5 py-1.5 text-[.88rem] font-medium text-muted transition hover:text-ink;
+    }
+
+    .pill.active {
+        @apply border-ink bg-ink text-paper hover:text-paper;
+    }
+
+    .icon-btn {
+        @apply grid size-9 shrink-0 place-items-center rounded-lg text-muted opacity-70 transition hover:bg-accent-soft hover:text-accent hover:opacity-100 focus-visible:opacity-100;
+    }
+
+    .empty-message {
+        @apply col-span-full mt-5 list-none rounded-xl border border-dashed border-line p-5 text-center text-muted;
+    }
+
+    .nav-link {
+        @apply relative block rounded-lg px-3.5 py-3 text-muted transition-colors hover:bg-paper hover:text-ink md:py-2;
+    }
+
+    .nav-link.active {
+        @apply text-ink max-md:bg-paper;
+    }
+
+    .nav-link.active::after {
+        content: "";
+        @apply absolute inset-x-3.5 bottom-[3px] h-0.5 rounded bg-accent max-md:hidden;
+    }
+
+    kbd {
+        @apply rounded-md border border-line bg-paper px-1.5 py-px font-sans text-[.8em] font-medium text-ink;
+    }
+}
+
+/* 3. NOTEBOOK PAPER + DECORATIVE BITS
+   (plain CSS, so it never sets what utilities control) */
+
+body {
+    background-color: var(--bg);
+    background-image: linear-gradient(var(--rule) 1px, transparent 1px);
+    background-size: 100% 32px;
+    color: var(--text);
+}
+
+/* Red margin line down the left side (wide screens) */
+@media (min-width: 1024px) {
+    body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 44px;
+        width: 1px;
+        background: var(--accent);
+        opacity: .22;
+        pointer-events: none;
+        z-index: -1;
+    }
+}
+
+/* Line icons (inline SVG) */
+.ico {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Hand-drawn doodles: rounded pen ends */
+.doodle path {
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* A strip of washi tape holding a card down.
+   Colour / tilt can be changed with --tape and --tape-rotate. */
+.tape::before {
+    content: "";
+    position: absolute;
+    top: -13px;
+    left: 50%;
+    width: 88px;
+    height: 25px;
+    margin-left: -44px;
+    border-radius: 2px;
+    background: var(--tape, rgba(247, 227, 161, .75));
+    rotate: var(--tape-rotate, -3deg);
+    pointer-events: none;
+}
+
+.tape-sm::before {
+    top: -9px;
+    width: 54px;
+    height: 18px;
+    margin-left: -27px;
+    background: rgba(255, 255, 255, .55);
+}
+
+/* Slow scrolling word strip fades out at the edges */
+.marquee {
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+
+/* Red-pen strike-through on finished tasks */
+.task-text {
+    position: relative;
+}
+
+.task-text::after {
+    content: "";
+    position: absolute;
+    left: -2px;
+    right: -2px;
+    top: 55%;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+    scale: 0 1;
+    transform-origin: left;
+    transition: scale .35s cubic-bezier(.22, 1, .36, 1);
+}
+
+.is-done .task-text {
+    color: var(--muted);
+}
+
+.is-done .task-text::after {
+    scale: 1 1;
+}
+
+/* Hand-drawn tick before each perk */
+.perk::before {
+    content: "";
+    width: 5px;
+    height: 10px;
+    margin: 0 4px 3px 2px;
+    border-right: 2px solid var(--accent);
+    border-bottom: 2px solid var(--accent);
+    rotate: 40deg;
+}
+
+/* Hamburger -> cross */
+.menu-btn span {
+    transition: translate .3s, rotate .3s, opacity .2s;
+}
+
+.menu-open .menu-btn span:nth-child(1) {
+    translate: 0 7px;
+    rotate: 45deg;
+}
+
+.menu-open .menu-btn span:nth-child(2) {
+    opacity: 0;
+}
+
+.menu-open .menu-btn span:nth-child(3) {
+    translate: 0 -7px;
+    rotate: -45deg;
+}
+
+/* 4. REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
