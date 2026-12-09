@@ -371,7 +371,6 @@ filterButtons.forEach(button => {
 // ---------- Notes ----------
 
 const NOTE_COLORS = ["bg-butter", "bg-sage", "bg-sky", "bg-lilac"];
-const NOTE_BUTTON = "rounded-lg border border-coal/25 px-2.5 py-1 text-[.82rem] font-medium text-coal transition hover:border-coal/50 hover:bg-white/50";
 
 function renderNotes(newNoteId) {
     notesContainer.innerHTML = "";
@@ -381,19 +380,34 @@ function renderNotes(newNoteId) {
     }
 
     notes.forEach((note, index) => {
+        // The whole card is clickable: click (or Enter) to edit it
         const card = createElement("div",
-            "note-card tape-sm relative rounded-sm px-4 pt-[22px] pb-3.5 text-coal shadow-[0_6px_14px_-8px_rgba(35,32,28,.35)] " +
-            "[overflow-wrap:anywhere] transition duration-300 odd:-rotate-1 even:rotate-1 hover:-translate-y-0.5 hover:rotate-0 " +
+            "note-card tape-sm group relative cursor-pointer rounded-sm px-4 pt-[22px] pb-3.5 text-coal " +
+            "shadow-[0_6px_14px_-8px_rgba(35,32,28,.35)] [overflow-wrap:anywhere] transition duration-300 " +
+            "odd:-rotate-1 even:rotate-1 hover:-translate-y-0.5 hover:rotate-0 " +
+            "[&.is-editing]:rotate-0 [&.is-editing]:ring-2 [&.is-editing]:ring-accent [&.is-editing]:ring-offset-2 [&.is-editing]:ring-offset-surface " +
             NOTE_COLORS[index % NOTE_COLORS.length]);
-        const buttons = createElement("div", "mt-3 flex gap-1.5");
+        card.dataset.id = note.id;
+        card.tabIndex = 0;
+        card.title = "Click to edit";
+        card.classList.toggle("is-editing", note.id === editingId);
 
-        const editBtn = createElement("button", NOTE_BUTTON, "Edit");
-        editBtn.type = "button";
-        editBtn.addEventListener("click", () => startEditing(note));
+        card.addEventListener("click", () => startEditing(note));
+        card.addEventListener("keydown", event => {
+            if (event.target === card && (event.key === "Enter" || event.key === " ")) {
+                event.preventDefault();
+                startEditing(note);
+            }
+        });
 
-        const deleteBtn = createElement("button", NOTE_BUTTON, "Delete");
+        const deleteBtn = createElement("button",
+            "absolute top-1.5 right-1.5 grid size-7 place-items-center rounded-md text-coal/45 transition hover:bg-white/60 hover:text-coal");
         deleteBtn.type = "button";
-        deleteBtn.addEventListener("click", () => {
+        deleteBtn.setAttribute("aria-label", "Delete note: " + note.title);
+        deleteBtn.appendChild(svgIcon("M6 6l12 12M18 6 6 18", "size-3.5"));
+        deleteBtn.addEventListener("click", event => {
+            event.stopPropagation(); // don't also open the note for editing
+
             const finish = () => {
                 notes = notes.filter(n => n.id !== note.id);
                 if (editingId === note.id) resetNoteForm();
@@ -409,11 +423,12 @@ function renderNotes(newNoteId) {
             }
         });
 
-        buttons.append(editBtn, deleteBtn);
         card.append(
-            createElement("h3", "mb-1 text-lg font-semibold", note.title),
+            createElement("h3", "mb-1 pr-5 text-lg font-semibold", note.title),
             createElement("p", "text-[.93rem] whitespace-pre-wrap opacity-85", note.body),
-            buttons
+            createElement("span", "mt-2 block text-[.75rem] opacity-0 transition group-hover:opacity-60 group-focus-visible:opacity-60",
+                "click to edit"),
+            deleteBtn
         );
         notesContainer.appendChild(card);
 
@@ -425,13 +440,23 @@ function renderNotes(newNoteId) {
     updateStats();
 }
 
+// Outline the note that is open in the form
+function markEditingNote() {
+    notesContainer.querySelectorAll(".note-card").forEach(card => {
+        card.classList.toggle("is-editing", card.dataset.id === editingId);
+    });
+}
+
 function startEditing(note) {
     noteTitle.value = note.title;
     noteBody.value = note.body;
     editingId = note.id;
     addNoteBtn.textContent = "Update Note";
     cancelEditBtn.hidden = false;
-    noteTitle.focus();
+    markEditingNote();
+
+    noteForm.scrollIntoView({ block: "nearest", behavior: prefersReducedMotion ? "auto" : "smooth" });
+    noteTitle.focus({ preventScroll: true });
 }
 
 function resetNoteForm() {
@@ -439,6 +464,7 @@ function resetNoteForm() {
     noteForm.reset();
     addNoteBtn.textContent = "Create Note";
     cancelEditBtn.hidden = true;
+    markEditingNote();
 }
 
 cancelEditBtn.addEventListener("click", resetNoteForm);
