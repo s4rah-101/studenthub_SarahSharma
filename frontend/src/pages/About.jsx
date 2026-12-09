@@ -2,14 +2,17 @@ import { useRef } from "react";
 import { Link } from "react-router-dom";
 import Icon, { ICONS } from "../components/Icon";
 import { usePageAnimations } from "../hooks/usePageAnimations";
+import { useAuth } from "../context/AuthContext";
 
-const PERKS = ["free to use", "no sign-up needed", "your data stays on your device"];
+const PERKS = ["free to use", "a private account for your data", "works on phone and laptop"];
 
 const BUILT_WITH = [
-    { name: "React + Vite", text: "Pages and components, with useState and useEffect", color: "bg-sky" },
-    { name: "React Router", text: "Home, Dashboard and About without page reloads", color: "bg-butter" },
+    { name: "React + Vite", text: "Reusable components, hooks and a context for the signed-in user", color: "bg-sky" },
+    { name: "React Router", text: "Public pages plus protected Dashboard and Analytics routes", color: "bg-butter" },
     { name: "Tailwind CSS", text: "Utility classes and theme colours for light and dark mode", color: "bg-sage" },
-    { name: "Express + MongoDB", text: "A REST API that stores the Expense Tracker in a database", color: "bg-lilac" }
+    { name: "Express + MongoDB", text: "A REST API in MVC style that stores tasks, notes and money", color: "bg-lilac" },
+    { name: "JWT + bcrypt", text: "Hashed passwords and signed tokens that guard every API route", color: "bg-sky" },
+    { name: "Recharts", text: "The charts on the Analytics page, loaded only when you open it", color: "bg-butter" }
 ];
 
 // The 6-week plan for the project; `status` marks how far it has come
@@ -17,9 +20,9 @@ const ROADMAP = [
     { week: 1, title: "A live, responsive landing page", status: "done" },
     { week: 2, title: "An interactive dashboard with saved data", status: "done" },
     { week: 3, title: "A React frontend with routing", status: "done" },
-    { week: 4, title: "A Node.js + MongoDB backend with REST APIs", status: "now" },
-    { week: 5, title: "Sign-in with JWT and cloud deployment", status: "next" },
-    { week: 6, title: "Docker, CI/CD and a final live demo", status: "next" }
+    { week: 4, title: "A Node.js + MongoDB backend with REST APIs", status: "done" },
+    { week: 5, title: "Sign-in with JWT and cloud deployment", status: "done" },
+    { week: 6, title: "CI/CD, analytics and a final live demo", status: "now" }
 ];
 
 const STATUS_STYLE = {
@@ -31,6 +34,7 @@ const STATUS_STYLE = {
 export default function About() {
     const pageRef = useRef(null);
     usePageAnimations(pageRef);
+    const { user } = useAuth();
 
     return (
         <main ref={pageRef} className="px-[6%] pt-36 pb-24 md:pt-40">
@@ -94,7 +98,7 @@ export default function About() {
                 <span className="eyebrow" data-reveal>under the hood</span>
                 <h2 id="built-heading" className="section-title" data-reveal>How It's Built</h2>
 
-                <div className="mt-12 grid gap-5 text-left sm:grid-cols-2 lg:grid-cols-4" data-stagger>
+                <div className="mt-12 grid gap-5 text-left sm:grid-cols-2 lg:grid-cols-3" data-stagger>
                     {BUILT_WITH.map(item => (
                         <div key={item.name} className="rounded-[14px] border border-line bg-surface p-6">
                             <span className={"mb-4 block h-1.5 w-10 rounded-full " + item.color} />
@@ -104,8 +108,8 @@ export default function About() {
                     ))}
                 </div>
 
-                <Link to="/dashboard" className="btn-primary group mt-14">
-                    Try the dashboard <span className="transition-transform group-hover:translate-x-1">→</span>
+                <Link to={user ? "/dashboard" : "/signup"} className="btn-primary group mt-14">
+                    {user ? "Open your dashboard" : "Create a free account"} <span className="transition-transform group-hover:translate-x-1">→</span>
                 </Link>
             </section>
 

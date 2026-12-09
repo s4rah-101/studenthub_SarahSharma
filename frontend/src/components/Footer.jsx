@@ -18,6 +18,7 @@ export default function Footer() {
                     <h3 className="mb-4 text-xl font-semibold">Product</h3>
                     <Link className={linkClass} to="/">Home</Link>
                     <Link className={linkClass} to="/dashboard">Dashboard</Link>
+                    <Link className={linkClass} to="/analytics">Analytics</Link>
                     <Link className={linkClass} to="/about">About</Link>
                 </div>
 

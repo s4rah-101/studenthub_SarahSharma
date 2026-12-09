@@ -101,7 +101,7 @@ export default function Analytics() {
                                     <p className={"mt-1.5 truncate font-display text-[clamp(1.6rem,3.5vw,2.2rem)] leading-tight font-medium tabular-nums " + (tile.tone || "")}>
                                         {tile.value}
                                     </p>
-                                    <p className="mt-1 truncate text-xs text-muted">{tile.note}</p>
+                                    <p className="mt-1 text-xs leading-snug text-muted">{tile.note}</p>
                                 </div>
                             ))}
                         </div>

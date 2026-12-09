@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { Link } from "react-router-dom";
 import Icon, { ICONS } from "../components/Icon";
 import { usePageAnimations } from "../hooks/usePageAnimations";
+import { useAuth } from "../context/AuthContext";
 
 // Data for the repeated parts of the page. Rendering them with .map()
 // keeps the JSX short and makes it easy to add another card.
@@ -16,16 +17,16 @@ const PREVIEW_CARDS = [
 const MARQUEE_WORDS = ["assignments", "projects", "goals", "schedules", "notes", "progress", "less stress"];
 
 const FEATURES = [
-    { title: "Assignment Tracker", text: "Stay on top of deadlines and never miss an important submission.", color: "bg-sage", icon: ICONS.book },
-    { title: "Smart Scheduling", text: "Organize lectures, meetings, and personal activities effortlessly.", color: "bg-butter", icon: ICONS.calendar },
-    { title: "Goal Management", text: "Set goals, track progress, and maintain focus throughout the semester.", color: "bg-sky", icon: ICONS.target }
+    { title: "Tasks and Notes", text: "Plan assignments, tick them off and keep quick notes, saved to your account.", color: "bg-sage", icon: ICONS.book },
+    { title: "Money Tracker", text: "Log income and expenses, see your balance and find where your money goes.", color: "bg-butter", icon: ICONS.wallet },
+    { title: "Analytics", text: "Charts for spending, tasks, focus time and habits show how your semester is going.", color: "bg-sky", icon: ICONS.chart }
 ];
 
 const STATS = [
-    { count: 500, suffix: "+", label: "Hours Saved" },
-    { count: 1000, suffix: "+", label: "Assignments Tracked" },
-    { count: 24, suffix: "+", label: "Tools Available" },
-    { count: 100, suffix: "%", label: "Student Focused" }
+    { count: 6, suffix: "", label: "Tools In One Place" },
+    { count: 6, suffix: "", label: "Analytics Charts" },
+    { count: 2, suffix: "", label: "Themes, Light And Dark" },
+    { count: 100, suffix: "%", label: "Free And Open Source" }
 ];
 
 const TESTIMONIALS = [
@@ -37,6 +38,9 @@ const TESTIMONIALS = [
 export default function Home() {
     const pageRef = useRef(null);
     usePageAnimations(pageRef);
+    const { user } = useAuth();
+    // Logged-in visitors go straight to their dashboard
+    const startLink = user ? "/dashboard" : "/signup";
 
     return (
         <main ref={pageRef}>
@@ -69,13 +73,13 @@ export default function Home() {
                     </h1>
 
                     <p className="hero-text mx-auto mt-[22px] max-w-[500px] text-[1.1rem] leading-[1.7] text-muted lg:mx-0">
-                        Track assignments, manage schedules, monitor goals, and stay productive
-                        with your personal academic command center.
+                        Track tasks, notes, money, focus time and habits in one place,
+                        with charts that show how your semester is really going.
                     </p>
 
                     <div className="hero-buttons mt-8 flex flex-col items-center gap-3.5 sm:flex-row sm:justify-center lg:justify-start">
-                        <Link to="/dashboard" className="btn-primary group w-full max-w-[300px] sm:w-auto">
-                            Get Started <span className="transition-transform group-hover:translate-x-1">→</span>
+                        <Link to={startLink} className="btn-primary group w-full max-w-[300px] sm:w-auto">
+                            {user ? "Open your dashboard" : "Get Started"} <span className="transition-transform group-hover:translate-x-1">→</span>
                         </Link>
                         <a href="#features" className="btn-secondary w-full max-w-[300px] sm:w-auto">Learn More</a>
                     </div>
@@ -181,12 +185,12 @@ export default function Home() {
             <section className="mx-auto mb-[70px] w-[92%] max-w-6xl rounded-3xl bg-butter px-[6%] py-[70px] text-center text-coal md:mb-[100px] md:px-[8%] md:py-[90px] dark:bg-[#2E2A1E] dark:text-ink">
                 <h2 className="section-title text-coal dark:text-ink" data-reveal>Ready To Level Up Your Productivity?</h2>
                 <p className="mx-auto mt-4 mb-[34px] max-w-[560px] text-[1.1rem] text-[#4A443C] dark:text-muted" data-reveal>
-                    Join thousands of students building better habits and achieving more every day.
+                    Create a free account and have your whole semester on one page in under a minute.
                 </p>
 
                 <div className="relative inline-block">
-                    <Link to="/dashboard" className="btn-primary group">
-                        Start Now <span className="transition-transform group-hover:translate-x-1">→</span>
+                    <Link to={startLink} className="btn-primary group">
+                        {user ? "Go to dashboard" : "Start Now"} <span className="transition-transform group-hover:translate-x-1">→</span>
                     </Link>
 
                     <p className="absolute -top-[26px] left-[calc(100%+20px)] hidden -rotate-[4deg] items-end gap-1 font-hand text-[1.45rem] whitespace-nowrap lg:flex" aria-hidden="true">
