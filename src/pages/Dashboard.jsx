@@ -5,6 +5,7 @@ import StickyNotes from "../components/dashboard/StickyNotes";
 import PomodoroTimer from "../components/dashboard/PomodoroTimer";
 import HabitTracker from "../components/dashboard/HabitTracker";
 import QuickLinks from "../components/dashboard/QuickLinks";
+import ExpenseTracker from "../components/dashboard/ExpenseTracker";
 import { asList, useLocalStorage } from "../hooks/useLocalStorage";
 import { usePageAnimations } from "../hooks/usePageAnimations";
 
@@ -15,6 +16,7 @@ const cleanNotes = value => asList(value)?.filter(n => n && n.id && typeof n.tit
 const JUMP_LINKS = [
     { href: "#tasks", label: "Tasks" },
     { href: "#notes", label: "Notes" },
+    { href: "#expenses", label: "Expenses" },
     { href: "#pomodoro", label: "Timer" },
     { href: "#habits", label: "Habits" },
     { href: "#links", label: "Links" }
@@ -32,6 +34,9 @@ export default function Dashboard() {
     // The Pomodoro timer reports today's session count for the stat card
     const [focusSessions, setFocusSessions] = useState(0);
 
+    // The Expense Tracker reports its total (from MongoDB) for the stat card
+    const [spent, setSpent] = useState(null);
+
     const now = new Date();
     const hour = now.getHours();
     const greeting = hour < 12 ? "good morning" : hour < 17 ? "good afternoon" : "good evening";
@@ -45,7 +50,7 @@ export default function Dashboard() {
                     <span className="eyebrow">your dashboard</span>
                     <h1 className="section-title">Student Dashboard</h1>
                     <p className="mt-3 text-[1.05rem] text-muted">
-                        Manage everything from one place. Your data is saved in this browser.
+                        Manage everything from one place. Expenses are saved in the database; everything else stays in this browser.
                     </p>
                     <p className="mt-3 font-display text-[1.1rem] text-muted italic">
                         {date} &middot;{" "}
@@ -59,11 +64,16 @@ export default function Dashboard() {
                     </nav>
                 </header>
 
-                <StatsOverview tasks={tasks} noteCount={notes.length} focusSessions={focusSessions} />
+                <StatsOverview tasks={tasks} noteCount={notes.length} focusSessions={focusSessions} spent={spent} />
 
                 <div className="mt-7 grid gap-6 lg:grid-cols-2">
                     <TaskManager tasks={tasks} setTasks={setTasks} />
                     <StickyNotes notes={notes} setNotes={setNotes} />
+                </div>
+
+                {/* Expense Tracker: data comes from the Express + MongoDB backend */}
+                <div className="mt-6">
+                    <ExpenseTracker onTotalChange={setSpent} />
                 </div>
 
                 {/* Focus tools: each keeps and saves its own state */}

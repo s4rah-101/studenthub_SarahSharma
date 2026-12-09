@@ -9,15 +9,15 @@ const BUILT_WITH = [
     { name: "React + Vite", text: "Pages and components, with useState and useEffect", color: "bg-sky" },
     { name: "React Router", text: "Home, Dashboard and About without page reloads", color: "bg-butter" },
     { name: "Tailwind CSS", text: "Utility classes and theme colours for light and dark mode", color: "bg-sage" },
-    { name: "localStorage", text: "Tasks, notes, habits and links stay after a refresh", color: "bg-lilac" }
+    { name: "Express + MongoDB", text: "A REST API that stores the Expense Tracker in a database", color: "bg-lilac" }
 ];
 
 // The 6-week plan for the project; `status` marks how far it has come
 const ROADMAP = [
     { week: 1, title: "A live, responsive landing page", status: "done" },
     { week: 2, title: "An interactive dashboard with saved data", status: "done" },
-    { week: 3, title: "A React frontend with routing", status: "now" },
-    { week: 4, title: "A Node.js + MongoDB backend with REST APIs", status: "next" },
+    { week: 3, title: "A React frontend with routing", status: "done" },
+    { week: 4, title: "A Node.js + MongoDB backend with REST APIs", status: "now" },
     { week: 5, title: "Sign-in with JWT and cloud deployment", status: "next" },
     { week: 6, title: "Docker, CI/CD and a final live demo", status: "next" }
 ];
