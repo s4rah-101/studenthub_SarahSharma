@@ -1,0 +1,49 @@
+{
+  "info": {
+    "name": "StudentHub API",
+    "description": "Expense Tracker routes. Start the backend first (npm run dev in /backend). Import this file in Postman: File -> Import.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "expenseId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health check",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/health" }
+    },
+    {
+      "name": "Get all expenses",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/expenses" }
+    },
+    {
+      "name": "Add an expense",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Remember the new id so 'Delete an expense' can use it",
+              "if (pm.response.code === 201) pm.collectionVariables.set('expenseId', pm.response.json()._id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Notebook and pens\",\n  \"amount\": 180,\n  \"category\": \"Study\"\n}"
+        },
+        "url": "{{baseUrl}}/api/expenses"
+      }
+    },
+    {
+      "name": "Delete an expense",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/expenses/{{expenseId}}" }
+    }
+  ]
+}
