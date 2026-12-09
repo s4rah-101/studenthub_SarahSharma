@@ -295,7 +295,7 @@
             </header>
 
             <!-- Stats -->
-            <div class="mt-10 grid gap-5 sm:grid-cols-3">
+            <div class="mt-10 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
 
                 <div class="stats-card rounded-[14px] border border-t-4 border-line border-t-sage bg-surface px-6 py-5">
                     <h3 class="inline-block font-display text-[2.6rem] leading-tight font-medium tabular-nums" id="taskCount">0</h3>
@@ -310,6 +310,11 @@
                 <div class="stats-card rounded-[14px] border border-t-4 border-line border-t-sky bg-surface px-6 py-5">
                     <h3 class="inline-block font-display text-[2.6rem] leading-tight font-medium tabular-nums" id="noteCount">0</h3>
                     <p class="text-muted">Notes</p>
+                </div>
+
+                <div class="stats-card rounded-[14px] border border-t-4 border-line border-t-lilac bg-surface px-6 py-5">
+                    <h3 class="inline-block font-display text-[2.6rem] leading-tight font-medium tabular-nums" id="focusCount">0</h3>
+                    <p class="text-muted">Focus Sessions</p>
                 </div>
 
             </div>
@@ -371,6 +376,50 @@
                     </form>
 
                     <div id="notesContainer" class="mt-6 grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-x-[18px] gap-y-[22px]"></div>
+
+                </div>
+
+            </div>
+
+            <!-- Focus tools -->
+            <div class="mt-6 grid gap-6 lg:grid-cols-3">
+
+                <!-- Pomodoro Timer -->
+                <div class="panel" id="pomodoro">
+
+                    <h2 class="panel-title">Pomodoro Timer</h2>
+
+                    <div class="flex gap-1.5" role="group" aria-label="Timer mode">
+                        <button type="button" class="pomo-mode pill active" data-mode="focus">Focus &middot; 25 min</button>
+                        <button type="button" class="pomo-mode pill" data-mode="break">Break &middot; 5 min</button>
+                    </div>
+
+                    <!-- Countdown with a progress ring -->
+                    <div class="relative mx-auto my-7 grid size-52 place-items-center">
+                        <svg class="absolute inset-0 -rotate-90" viewBox="0 0 120 120" aria-hidden="true">
+                            <circle cx="60" cy="60" r="54" class="fill-none stroke-line" stroke-width="4" />
+                            <circle id="pomoRing" cx="60" cy="60" r="54" class="fill-none stroke-accent transition-[stroke-dashoffset] duration-300"
+                                stroke-width="4" stroke-linecap="round" stroke-dasharray="339.29" stroke-dashoffset="0" />
+                        </svg>
+                        <div class="text-center">
+                            <p id="pomoTime" class="font-display text-[3.2rem] leading-none font-medium tabular-nums" role="timer">25:00</p>
+                            <p id="pomoLabel" class="mt-2 text-sm text-muted">ready to focus</p>
+                        </div>
+                    </div>
+
+                    <div class="mb-6 grid grid-cols-3 gap-2">
+                        <button id="pomoStart" type="button" class="btn-dark px-3">Start</button>
+                        <button id="pomoPause" type="button" class="btn-ghost px-3" disabled>Pause</button>
+                        <button id="pomoReset" type="button" class="btn-ghost px-3">Reset</button>
+                    </div>
+
+                    <div class="mt-auto flex items-center justify-between border-t border-dashed border-line pt-4">
+                        <span class="text-muted">Sessions today</span>
+                        <span class="flex items-center gap-3">
+                            <span id="pomoDots" class="flex gap-1" aria-hidden="true"></span>
+                            <strong id="pomoCount" class="font-display text-2xl font-medium tabular-nums">0</strong>
+                        </span>
+                    </div>
 
                 </div>
 

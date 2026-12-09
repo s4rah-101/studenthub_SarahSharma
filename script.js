@@ -5,7 +5,8 @@
 //   2. Theme toggle
 //   3. Mobile menu + navbar
 //   4. Dashboard: tasks, notes, stats, progress
-//   5. GSAP animations (only if GSAP loaded)
+//   5. Pomodoro timer
+//   6. GSAP animations (only if GSAP loaded)
 // =====================================================
 
 const hasGSAP = typeof window.gsap !== "undefined";
@@ -32,6 +33,23 @@ function load(key) {
 
 function save(key, value) {
     localStorage.setItem(key, JSON.stringify(value));
+}
+
+// Like load(), but for a saved object ({...}) instead of a list
+function loadObject(key) {
+    try {
+        const value = JSON.parse(localStorage.getItem(key));
+        return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+    } catch {
+        return {};
+    }
+}
+
+// Today's date as "YYYY-MM-DD" (local time), used for daily resets
+function todayKey(date = new Date()) {
+    return date.getFullYear() + "-" +
+        String(date.getMonth() + 1).padStart(2, "0") + "-" +
+        String(date.getDate()).padStart(2, "0");
 }
 
 // Builds an element and sets its text safely (never innerHTML with user input)
@@ -209,7 +227,8 @@ let editingId = null;
 const statElements = {
     taskCount: document.getElementById("taskCount"),
     completedCount: document.getElementById("completedCount"),
-    noteCount: document.getElementById("noteCount")
+    noteCount: document.getElementById("noteCount"),
+    focusCount: document.getElementById("focusCount")
 };
 
 function setStat(element, value) {
@@ -519,6 +538,209 @@ function showToday() {
 }
 
 showToday();
+
+
+// =====================================================
+// POMODORO TIMER
+// 25 min focus / 5 min break. The countdown uses timestamps
+// (not a counter), so it stays accurate in background tabs.
+// Saved: today's session count, the mode, time left, and
+// when a running timer ends, so a refresh doesn't lose it.
+// =====================================================
+
+const POMO_KEY = "studenthub_pomodoro";
+const POMO_MINUTES = { focus: 25, break: 5 };
+const RING_LENGTH = 2 * Math.PI * 54; // circumference of the ring (r = 54)
+const pageTitle = document.title;
+
+const pomoTime = document.getElementById("pomoTime");
+const pomoLabel = document.getElementById("pomoLabel");
+const pomoRing = document.getElementById("pomoRing");
+const pomoStart = document.getElementById("pomoStart");
+const pomoPause = document.getElementById("pomoPause");
+const pomoReset = document.getElementById("pomoReset");
+const pomoCount = document.getElementById("pomoCount");
+const pomoDots = document.getElementById("pomoDots");
+const pomoModeButtons = document.querySelectorAll(".pomo-mode");
+
+const savedPomo = loadObject(POMO_KEY);
+const pomo = {
+    date: typeof savedPomo.date === "string" ? savedPomo.date : todayKey(),
+    sessions: Number.isInteger(savedPomo.sessions) ? savedPomo.sessions : 0,
+    mode: savedPomo.mode === "break" ? "break" : "focus",
+    remaining: typeof savedPomo.remaining === "number" ? savedPomo.remaining : null, // ms left when paused
+    endsAt: typeof savedPomo.endsAt === "number" ? savedPomo.endsAt : null         // timestamp while running
+};
+let pomoInterval = null;
+
+function pomoDuration(mode = pomo.mode) {
+    return POMO_MINUTES[mode] * 60 * 1000;
+}
+
+if (pomo.remaining === null || pomo.remaining > pomoDuration()) {
+    pomo.remaining = pomoDuration();
+}
+
+function savePomo() {
+    localStorage.setItem(POMO_KEY, JSON.stringify(pomo));
+}
+
+// Session count starts again from 0 on a new day
+function rollPomoDay() {
+    const today = todayKey();
+    if (pomo.date !== today) {
+        pomo.date = today;
+        pomo.sessions = 0;
+        savePomo();
+    }
+}
+
+function timeLeft() {
+    return pomo.endsAt ? Math.max(0, pomo.endsAt - Date.now()) : pomo.remaining;
+}
+
+function formatTime(ms) {
+    const totalSeconds = Math.ceil(ms / 1000);
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
+}
+
+function renderPomo() {
+    rollPomoDay();
+
+    const left = timeLeft();
+    const running = pomo.endsAt !== null;
+    const isFocus = pomo.mode === "focus";
+
+    pomoTime.textContent = formatTime(left);
+    pomoRing.style.strokeDashoffset = RING_LENGTH * (1 - left / pomoDuration());
+
+    if (running) {
+        pomoLabel.textContent = isFocus ? "focusing..." : "on a break";
+    } else if (left < pomoDuration()) {
+        pomoLabel.textContent = "paused";
+    } else {
+        pomoLabel.textContent = isFocus ? "ready to focus" : "ready for a break";
+    }
+
+    pomoStart.disabled = running;
+    pomoPause.disabled = !running;
+    pomoModeButtons.forEach(button => button.classList.toggle("active", button.dataset.mode === pomo.mode));
+
+    // Session count: number + a small dot per session (up to 8)
+    pomoCount.textContent = pomo.sessions;
+    pomoDots.innerHTML = "";
+    for (let i = 0; i < Math.min(pomo.sessions, 8); i++) {
+        pomoDots.appendChild(createElement("span", "size-2 rounded-full bg-accent"));
+    }
+    setStat(statElements.focusCount, pomo.sessions);
+
+    // Show the countdown in the browser tab while running
+    document.title = running ? formatTime(left) + " · " + (isFocus ? "Focus" : "Break") + " | StudentHub" : pageTitle;
+}
+
+function tickPomo() {
+    if (timeLeft() <= 0) {
+        finishPomo(true);
+    } else {
+        renderPomo();
+    }
+}
+
+function startPomo() {
+    if (pomo.endsAt) return;
+    pomo.endsAt = Date.now() + pomo.remaining;
+    savePomo();
+    clearInterval(pomoInterval);
+    pomoInterval = setInterval(tickPomo, 250);
+    renderPomo();
+}
+
+function pausePomo() {
+    if (!pomo.endsAt) return;
+    pomo.remaining = timeLeft();
+    pomo.endsAt = null;
+    clearInterval(pomoInterval);
+    savePomo();
+    renderPomo();
+}
+
+function setPomoMode(mode) {
+    clearInterval(pomoInterval);
+    pomo.mode = mode;
+    pomo.endsAt = null;
+    pomo.remaining = pomoDuration(mode);
+    savePomo();
+    renderPomo();
+}
+
+// A focus or break period ran out
+function finishPomo(withSound) {
+    clearInterval(pomoInterval);
+    rollPomoDay();
+
+    if (pomo.mode === "focus") {
+        pomo.sessions++;
+        showToast("Focus session done. Take a 5 minute break.");
+        pomo.mode = "break";
+    } else {
+        showToast("Break's over. Ready for the next session?");
+        pomo.mode = "focus";
+    }
+
+    pomo.endsAt = null;
+    pomo.remaining = pomoDuration();
+    savePomo();
+    renderPomo();
+
+    if (withSound) playChime();
+
+    if (animate) {
+        gsap.fromTo(pomoCount, { y: -8, opacity: 0.3 }, { y: 0, opacity: 1, duration: 0.5, ease: "power2.out" });
+    }
+}
+
+// Soft two-note chime (Web Audio, no sound file needed)
+function playChime() {
+    try {
+        const audio = new (window.AudioContext || window.webkitAudioContext)();
+        [660, 880].forEach((frequency, i) => {
+            const osc = audio.createOscillator();
+            const gain = audio.createGain();
+            const start = audio.currentTime + i * 0.22;
+            osc.type = "sine";
+            osc.frequency.value = frequency;
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.exponentialRampToValueAtTime(0.15, start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.5);
+            osc.connect(gain).connect(audio.destination);
+            osc.start(start);
+            osc.stop(start + 0.55);
+        });
+    } catch {
+        // Sound is optional
+    }
+}
+
+pomoStart.addEventListener("click", startPomo);
+pomoPause.addEventListener("click", pausePomo);
+pomoReset.addEventListener("click", () => setPomoMode(pomo.mode));
+pomoModeButtons.forEach(button => {
+    button.addEventListener("click", () => {
+        if (button.dataset.mode !== pomo.mode || pomo.endsAt) setPomoMode(button.dataset.mode);
+    });
+});
+
+// Pick up where we left off after a refresh
+if (pomo.endsAt) {
+    if (pomo.endsAt <= Date.now()) {
+        finishPomo(false); // it ended while the page was closed
+    } else {
+        pomoInterval = setInterval(tickPomo, 250);
+    }
+}
+renderPomo();
 
 
 // =====================================================
