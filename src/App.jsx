@@ -1,7 +1,42 @@
+import { useEffect, useState } from "react";
+import { Route, Routes } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
+import BackToTop from "./components/BackToTop";
+import ScrollToTop from "./components/ScrollToTop";
+import Home from "./pages/Home";
+import Dashboard from "./pages/Dashboard";
+import About from "./pages/About";
+import NotFound from "./pages/NotFound";
+
+const THEME_KEY = "studenthub_theme";
+
 export default function App() {
+    // Light / dark theme, remembered between visits
+    const [theme, setTheme] = useState(() => (localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light"));
+
+    useEffect(() => {
+        document.documentElement.classList.toggle("dark", theme === "dark");
+        localStorage.setItem(THEME_KEY, theme);
+    }, [theme]);
+
+    const toggleTheme = () => setTheme(current => (current === "dark" ? "light" : "dark"));
+
     return (
-        <main className="grid min-h-screen place-items-center p-8 text-center">
-            <h1 className="section-title">StudentHub is moving to React</h1>
-        </main>
+        <>
+            <ScrollToTop />
+            <Navbar theme={theme} onToggleTheme={toggleTheme} />
+
+            {/* Only the matching page renders; the navbar and footer stay */}
+            <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/about" element={<About />} />
+                <Route path="*" element={<NotFound />} />
+            </Routes>
+
+            <Footer />
+            <BackToTop />
+        </>
     );
 }
