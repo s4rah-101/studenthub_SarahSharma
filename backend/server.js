@@ -1,50 +1,30 @@
-// StudentHub backend: an Express server connected to MongoDB.
-// Start it with `npm run dev` (restarts on changes) or `npm start`.
+// StudentHub backend entry point.
+//  - Locally:   `npm run dev` connects to MongoDB and listens on PORT (5000).
+//  - On Vercel: the exported app runs as a serverless function (see vercel.json),
+//               and Vercel handles the listening.
 
 require("dotenv").config({ quiet: true });
 
-const express = require("express");
-const cors = require("cors");
+const app = require("./app");
 const connectDB = require("./config/db");
-const expenseRoutes = require("./routes/expenses");
 
-const app = express();
-const PORT = process.env.PORT || 5000;
+if (!process.env.JWT_SECRET) {
+    console.error("JWT_SECRET is not set. Add it to backend/.env (see .env.example).");
+    if (!process.env.VERCEL) process.exit(1);
+}
 
-// Allow the React app (a different port / domain) to call this API
-const allowedOrigins = (process.env.CLIENT_ORIGIN || "http://localhost:5173")
-    .split(",")
-    .map(origin => origin.trim());
-app.use(cors({ origin: allowedOrigins }));
+// Keep this for local development (Vercel sets VERCEL=1)
+if (!process.env.VERCEL && require.main === module) {
+    const PORT = process.env.PORT || 5000;
 
-// Read JSON request bodies (req.body)
-app.use(express.json());
+    connectDB()
+        .then(() => {
+            app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+        })
+        .catch(error => {
+            console.error("Could not connect to MongoDB:", error.message);
+            process.exit(1);
+        });
+}
 
-// Quick check that the server is up
-app.get("/api/health", (req, res) => {
-    res.json({ status: "ok" });
-});
-
-// Expense Tracker REST API
-app.use("/api/expenses", expenseRoutes);
-
-// Unknown API routes
-app.use((req, res) => {
-    res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` });
-});
-
-// Anything that goes wrong in a route ends up here
-app.use((err, req, res, next) => {
-    if (err.type === "entity.parse.failed") {
-        return res.status(400).json({ message: "The request body is not valid JSON." });
-    }
-    console.error(err);
-    res.status(500).json({ message: "Something went wrong on the server." });
-});
-
-// Connect to the database first, then start listening
-connectDB().then(() => {
-    app.listen(PORT, () => {
-        console.log(`Server running on http://localhost:${PORT}`);
-    });
-});
+module.exports = app;

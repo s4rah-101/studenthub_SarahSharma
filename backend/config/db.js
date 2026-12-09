@@ -1,22 +1,29 @@
 const mongoose = require("mongoose");
 
-// Connects to MongoDB using the connection string from .env (MONGO_URI).
-// The string is never written in the code, so passwords stay out of GitHub.
-async function connectDB() {
+// One connection, shared by every request.
+// On Vercel each serverless function instance keeps this cached promise,
+// so warm requests reuse the open connection instead of reconnecting.
+let connection = null;
+
+function connectDB() {
     const uri = process.env.MONGO_URI;
-
     if (!uri) {
-        console.error("MONGO_URI is missing. Copy backend/.env.example to backend/.env and add your connection string.");
-        process.exit(1);
+        return Promise.reject(new Error("MONGO_URI is not set. Add it to backend/.env (see .env.example)."));
     }
 
-    try {
-        const conn = await mongoose.connect(uri);
-        console.log(`MongoDB connected: ${conn.connection.host} / ${conn.connection.name}`);
-    } catch (error) {
-        console.error("Could not connect to MongoDB:", error.message);
-        process.exit(1);
+    if (!connection) {
+        connection = mongoose
+            .connect(uri, { serverSelectionTimeoutMS: 8000 })
+            .then(conn => {
+                console.log(`MongoDB connected: ${conn.connection.host} / ${conn.connection.name}`);
+                return conn;
+            })
+            .catch(error => {
+                connection = null; // let the next request try again
+                throw error;
+            });
     }
+    return connection;
 }
 
 module.exports = connectDB;
