@@ -4,42 +4,60 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="StudentHub - a student's personal academic command center for tasks, notes, goals and schedules.">
     <title>StudentHub | Academic Command Center</title>
-    <link rel="stylesheet" href="style.css">
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
+    <!-- Scroll progress bar -->
+    <div class="scroll-progress" aria-hidden="true"></div>
+
+    <!-- Cursor glow (desktop only) -->
+    <div class="cursor-glow" aria-hidden="true"></div>
+
     <!-- Background Blobs -->
-    <div class="blob blob1"></div>
-    <div class="blob blob2"></div>
+    <div class="blob blob1" aria-hidden="true"></div>
+    <div class="blob blob2" aria-hidden="true"></div>
+    <div class="blob blob3" aria-hidden="true"></div>
 
     <!-- Navbar -->
-    <nav class="navbar">
+    <nav class="navbar" aria-label="Main navigation">
 
-        <div class="logo">
-            🎓 StudentHub
-        </div>
+        <a href="#home" class="logo">
+            <span class="logo-icon">🎓</span> StudentHub
+        </a>
 
-        <ul class="nav-links">
+        <ul class="nav-links" id="navLinks">
             <li><a href="#home">Home</a></li>
             <li><a href="#dashboard">Dashboard</a></li>
             <li><a href="#features">Features</a></li>
-            <li><a href="#about">About</a></li>
             <li><a href="#testimonials">Reviews</a></li>
+            <li><a href="#about">About</a></li>
         </ul>
 
         <div class="nav-actions">
             <button id="themeToggle" class="theme-btn" type="button" aria-label="Toggle dark mode">
-                🌙
+                <span class="theme-icon">🌙</span>
             </button>
 
-            <a href="#dashboard" class="nav-btn">
+            <a href="#dashboard" class="nav-btn magnetic">
                 Get Started
             </a>
+
+            <button id="menuToggle" class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false"
+                aria-controls="navLinks">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
         </div>
 
     </nav>
@@ -47,18 +65,19 @@
     <!-- Hero -->
     <section class="hero" id="home">
 
-        <div class="hero-content reveal">
+        <div class="hero-content">
 
             <span class="badge">
                 🚀 Student Productivity Platform
             </span>
 
-            <h1>
-                Organize Your Student Life
-                <span>In One Place</span>
+            <h1 class="hero-title">
+                <span class="line">Organize Your</span>
+                <span class="line">Student Life</span>
+                <span class="line gradient-text">In One Place</span>
             </h1>
 
-            <p>
+            <p class="hero-text">
                 Track assignments, manage schedules, monitor goals,
                 and stay productive with your personal academic
                 command center.
@@ -66,11 +85,11 @@
 
             <div class="hero-buttons">
 
-                <a href="#dashboard" class="primary-btn">
-                    Get Started
+                <a href="#dashboard" class="primary-btn magnetic">
+                    Get Started <span class="arrow">→</span>
                 </a>
 
-                <a href="#features" class="secondary-btn">
+                <a href="#features" class="secondary-btn magnetic">
                     Learn More
                 </a>
 
@@ -80,172 +99,198 @@
 
         <!-- Dashboard Preview -->
 
-        <div class="dashboard-preview reveal">
+        <div class="dashboard-preview tilt">
 
             <div class="card">
-                <h4>📚 Assignments</h4>
+                <span class="card-icon">📚</span>
+                <h4>Assignments</h4>
                 <p>12 Pending Tasks</p>
+                <div class="mini-bar"><span style="--w:60%"></span></div>
             </div>
 
             <div class="card">
-                <h4>📅 Attendance</h4>
+                <span class="card-icon">📅</span>
+                <h4>Attendance</h4>
                 <p>92% This Semester</p>
+                <div class="mini-bar"><span style="--w:92%"></span></div>
             </div>
 
             <div class="card">
-                <h4>🎯 Goals</h4>
+                <span class="card-icon">🎯</span>
+                <h4>Goals</h4>
                 <p>7 Active Goals</p>
+                <div class="mini-bar"><span style="--w:45%"></span></div>
             </div>
 
             <div class="card">
-                <h4>⚡ Productivity</h4>
+                <span class="card-icon">⚡</span>
+                <h4>Productivity</h4>
                 <p>84% Weekly Score</p>
+                <div class="mini-bar"><span style="--w:84%"></span></div>
             </div>
 
         </div>
+
+        <a href="#trusted" class="scroll-hint" aria-label="Scroll down">
+            <span></span>
+        </a>
 
     </section>
-    
 
-<section id="dashboard" class="dashboard-section">
+    <!-- Trusted / Marquee -->
 
-    <div class="dashboard-container">
-
-        <h2 class="dashboard-title">Student Dashboard</h2>
-
-        <p class="dashboard-subtitle">
-            Manage everything from one place.
-        </p>
-
-        <!-- Stats -->
-
-        <div class="stats-grid">
-
-            <div class="stats-card">
-                <h3 id="taskCount">0</h3>
-                <p>Total Tasks</p>
-            </div>
-
-            <div class="stats-card">
-                <h3 id="completedCount">0</h3>
-                <p>Completed</p>
-            </div>
-
-            <div class="stats-card">
-                <h3 id="noteCount">0</h3>
-                <p>Notes</p>
-            </div>
-
-        </div>
-
-        <!-- Dashboard Grid -->
-
-        <div class="dashboard-grid">
-
-            <!-- Task Manager -->
-
-            <div class="task-manager">
-
-                <h2>Task Manager</h2>
-
-                <form id="taskForm">
-                    <label for="taskInput" class="visually-hidden">New task</label>
-                    <input id="taskInput" type="text" placeholder="Enter a task..." class="dashboard-input"
-                        maxlength="120" autocomplete="off">
-
-                    <button id="addTaskBtn" type="submit">Add Task</button>
-                </form>
-
-                <ul id="taskList"></ul>
-
-            </div>
-
-            <!-- Sticky Notes -->
-
-            <div class="sticky-notes">
-
-                <h2>Sticky Notes</h2>
-
-                <form id="noteForm">
-                    <label for="noteTitle" class="visually-hidden">Note title</label>
-                    <input id="noteTitle" type="text" placeholder="Title" class="dashboard-input" maxlength="60"
-                        autocomplete="off">
-
-                    <label for="noteBody" class="visually-hidden">Note text</label>
-                    <textarea id="noteBody" placeholder="Write your note..." class="dashboard-textarea"></textarea>
-
-                    <button id="addNoteBtn" type="submit">Create Note</button>
-                </form>
-
-                <div id="notesContainer"></div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</section>
-
-
-    <!-- Trusted Section -->
-
-    <section class="trusted reveal">
+    <section class="trusted" id="trusted">
 
         <p>Trusted by Students Worldwide</p>
 
-        <div class="trusted-grid">
-            <span>Assignments</span>
-            <span>Projects</span>
-            <span>Goals</span>
-            <span>Schedules</span>
-            <span>Productivity</span>
+        <div class="marquee">
+            <div class="marquee-track">
+                <span>📚 Assignments</span>
+                <span>🧪 Projects</span>
+                <span>🎯 Goals</span>
+                <span>📅 Schedules</span>
+                <span>⚡ Productivity</span>
+                <span>📝 Notes</span>
+                <span>📈 Progress</span>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Student Dashboard -->
+
+    <section id="dashboard" class="dashboard-section">
+
+        <div class="dashboard-container">
+
+            <span class="eyebrow">Your Workspace</span>
+            <h2 class="dashboard-title section-title">Student Dashboard</h2>
+
+            <p class="dashboard-subtitle">
+                Manage everything from one place. Your data is saved in this browser.
+            </p>
+
+            <!-- Stats -->
+
+            <div class="stats-grid">
+
+                <div class="stats-card">
+                    <span class="stats-icon">📋</span>
+                    <h3 id="taskCount">0</h3>
+                    <p>Total Tasks</p>
+                </div>
+
+                <div class="stats-card">
+                    <span class="stats-icon">✅</span>
+                    <h3 id="completedCount">0</h3>
+                    <p>Completed</p>
+                </div>
+
+                <div class="stats-card">
+                    <span class="stats-icon">🗒️</span>
+                    <h3 id="noteCount">0</h3>
+                    <p>Notes</p>
+                </div>
+
+            </div>
+
+            <!-- Progress -->
+
+            <div class="progress-wrap">
+                <div class="progress-label">
+                    <span>Today's progress</span>
+                    <span id="progressText">0%</span>
+                </div>
+                <div class="progress-track" role="progressbar" aria-label="Tasks completed" aria-valuemin="0"
+                    aria-valuemax="100" aria-valuenow="0" id="progressBar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <!-- Dashboard Grid -->
+
+            <div class="dashboard-grid">
+
+                <!-- Task Manager -->
+
+                <div class="task-manager panel">
+
+                    <h2>Task Manager</h2>
+
+                    <form id="taskForm" class="inline-form">
+                        <label for="taskInput" class="visually-hidden">New task</label>
+                        <input id="taskInput" type="text" placeholder="What do you need to do?"
+                            class="dashboard-input" maxlength="120" autocomplete="off">
+
+                        <button id="addTaskBtn" type="submit">Add Task</button>
+                    </form>
+
+                    <div class="filters" role="group" aria-label="Filter tasks">
+                        <button type="button" class="filter-btn active" data-filter="all">All</button>
+                        <button type="button" class="filter-btn" data-filter="active">Active</button>
+                        <button type="button" class="filter-btn" data-filter="completed">Done</button>
+                    </div>
+
+                    <ul id="taskList"></ul>
+
+                </div>
+
+                <!-- Sticky Notes -->
+
+                <div class="sticky-notes panel">
+
+                    <h2>Sticky Notes</h2>
+
+                    <form id="noteForm">
+                        <label for="noteTitle" class="visually-hidden">Note title</label>
+                        <input id="noteTitle" type="text" placeholder="Title" class="dashboard-input"
+                            maxlength="60" autocomplete="off">
+
+                        <label for="noteBody" class="visually-hidden">Note text</label>
+                        <textarea id="noteBody" placeholder="Write your note..."
+                            class="dashboard-textarea"></textarea>
+
+                        <div class="note-form-buttons">
+                            <button id="addNoteBtn" type="submit">Create Note</button>
+                            <button id="cancelEditBtn" type="button" class="ghost-btn" hidden>Cancel</button>
+                        </div>
+                    </form>
+
+                    <div id="notesContainer"></div>
+
+                </div>
+
+            </div>
+
         </div>
 
     </section>
 
     <!-- Features -->
 
-    <section class="features reveal" id="features">
+    <section class="features" id="features">
 
-        <h2>Everything You Need To Stay Ahead</h2>
+        <span class="eyebrow">Features</span>
+        <h2 class="section-title">Everything You Need To Stay Ahead</h2>
 
         <div class="feature-grid">
 
-            <div class="feature-card">
-
+            <div class="feature-card tilt">
                 <div class="icon">📚</div>
-
                 <h3>Assignment Tracker</h3>
-
-                <p>
-                    Stay on top of deadlines and never miss an important submission.
-                </p>
-
+                <p>Stay on top of deadlines and never miss an important submission.</p>
             </div>
 
-            <div class="feature-card">
-
+            <div class="feature-card tilt">
                 <div class="icon">📅</div>
-
                 <h3>Smart Scheduling</h3>
-
-                <p>
-                    Organize lectures, meetings, and personal activities effortlessly.
-                </p>
-
+                <p>Organize lectures, meetings, and personal activities effortlessly.</p>
             </div>
 
-            <div class="feature-card">
-
+            <div class="feature-card tilt">
                 <div class="icon">🎯</div>
-
                 <h3>Goal Management</h3>
-
-                <p>
-                    Set goals, track progress, and maintain focus throughout the semester.
-                </p>
-
+                <p>Set goals, track progress, and maintain focus throughout the semester.</p>
             </div>
 
         </div>
@@ -254,93 +299,64 @@
 
     <!-- Stats -->
 
-    <section class="stats reveal">
+    <section class="stats">
 
         <div class="stat-card">
-
-            <h3 class="counter" data-target="500">
-                0
-            </h3>
-
+            <h3 class="counter" data-target="500" data-suffix="+">0</h3>
             <p>Hours Saved</p>
-
         </div>
 
         <div class="stat-card">
-
-            <h3 class="counter" data-target="1000">
-                0
-            </h3>
-
+            <h3 class="counter" data-target="1000" data-suffix="+">0</h3>
             <p>Assignments Tracked</p>
-
         </div>
 
         <div class="stat-card">
-
-            <h3 class="counter" data-target="24">
-                0
-            </h3>
-
+            <h3 class="counter" data-target="24" data-suffix="+">0</h3>
             <p>Tools Available</p>
-
         </div>
 
         <div class="stat-card">
-
-            <h3 class="counter" data-target="100">
-                0
-            </h3>
-
+            <h3 class="counter" data-target="100" data-suffix="%">0</h3>
             <p>Student Focused</p>
-
         </div>
 
     </section>
 
     <!-- Testimonials -->
 
-    <section class="testimonials reveal" id="testimonials">
+    <section class="testimonials" id="testimonials">
 
-        <h2>What Students Say</h2>
+        <span class="eyebrow">Reviews</span>
+        <h2 class="section-title">What Students Say</h2>
 
         <div class="testimonial-grid">
 
             <div class="testimonial">
-
-                ⭐⭐⭐⭐⭐
-
-                <p>
-                    StudentHub completely changed how I organize assignments
-                    and deadlines.
-                </p>
-
-                <h4>Sarah K.</h4>
-
+                <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+                <p>StudentHub completely changed how I organize assignments and deadlines.</p>
+                <div class="reviewer">
+                    <span class="avatar">SK</span>
+                    <h4>Sarah K.</h4>
+                </div>
             </div>
 
             <div class="testimonial">
-
-                ⭐⭐⭐⭐⭐
-
-                <p>
-                    Everything I need for academics is now in one place.
-                </p>
-
-                <h4>Alex M.</h4>
-
+                <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+                <p>Everything I need for academics is now in one place.</p>
+                <div class="reviewer">
+                    <span class="avatar">AM</span>
+                    <h4>Alex M.</h4>
+                </div>
             </div>
 
             <div class="testimonial">
-
-                ⭐⭐⭐⭐⭐
-
-                <p>
-                    The clean dashboard helps me stay productive every day.
-                </p>
-
-                <h4>Priya S.</h4>
-
+                <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+                <p>The clean dashboard helps me stay productive every day.</p>
+                <div class="reviewer">
+                    <span class="avatar">PS</span>
+                    <h4>Priya S.</h4>
+                </div>
             </div>
 
         </div>
@@ -349,11 +365,12 @@
 
     <!-- About -->
 
-    <section class="about reveal" id="about">
+    <section class="about" id="about">
 
-        <h2>About StudentHub</h2>
+        <span class="eyebrow">About</span>
+        <h2 class="section-title">About StudentHub</h2>
 
-        <p>
+        <p class="about-text">
             StudentHub is a modern productivity platform designed
             for students who want to manage assignments, schedules,
             projects, goals, and daily tasks from one centralized hub.
@@ -364,19 +381,17 @@
 
     <!-- CTA -->
 
-    <section class="cta reveal">
+    <section class="cta">
 
-        <h2>
-            Ready To Level Up Your Productivity?
-        </h2>
+        <h2 class="section-title">Ready To Level Up Your Productivity?</h2>
 
         <p>
             Join thousands of students building better habits
             and achieving more every day.
         </p>
 
-        <a href="#dashboard" class="primary-btn">
-            Start Now
+        <a href="#dashboard" class="primary-btn magnetic">
+            Start Now <span class="arrow">→</span>
         </a>
 
     </section>
@@ -388,54 +403,41 @@
         <div class="footer-grid">
 
             <div class="footer-column">
-
                 <h3>🎓 StudentHub</h3>
-
-                <p>
-                    Your Academic Command Center.
-                </p>
-
+                <p>Your Academic Command Center.</p>
             </div>
 
             <div class="footer-column">
-
                 <h3>Product</h3>
-
                 <a href="#features">Features</a>
                 <a href="#dashboard">Dashboard</a>
                 <a href="#testimonials">Reviews</a>
-
             </div>
 
             <div class="footer-column">
-
-                <h3>Resources</h3>
-
-                <a href="#">Documentation</a>
-                <a href="#">Support</a>
-                <a href="#">Help Center</a>
-
-            </div>
-
-            <div class="footer-column">
-
                 <h3>Company</h3>
-
                 <a href="#about">About</a>
                 <a href="https://github.com/s4rah-101">GitHub</a>
                 <a href="https://github.com/s4rah-101/studenthub_SarahSharma">Source Code</a>
-
             </div>
 
         </div>
 
         <div class="footer-bottom">
-
             © 2026 StudentHub | Built by Sarah Sharma
-
         </div>
 
     </footer>
+
+    <!-- Back to top -->
+    <button class="back-to-top" id="backToTop" type="button" aria-label="Back to top">↑</button>
+
+    <!-- Toast messages -->
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+    <!-- GSAP (animation library) -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 
     <script src="script.js"></script>
 
