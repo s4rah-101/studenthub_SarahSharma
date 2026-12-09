@@ -30,7 +30,7 @@ StudentHub is designed to simplify student life by providing a unified platform 
 ### 🎯 Modern Landing Page
 
 * Calm "paper notebook" look: warm ruled paper, ink text and soft stationery colours
-* Serif headings (Fraunces) with clean body text (DM Sans)
+* Serif headings (Newsreader), clean body text (Figtree) and handwritten notes (Caveat)
 * Hand-drawn touches: pen underline, circled words, doodles and margin notes
 * Index cards and sticky notes held down with "tape"
 
@@ -58,6 +58,10 @@ Also on the dashboard:
 * **Live stats** – total tasks, completed tasks, notes and focus sessions
 * **Progress bar** – shows the share of tasks completed
 * **Today line** – today's date with a time-of-day greeting
+* **Jump links** – go straight to Tasks, Notes, Timer, Habits or Links
+* **Undo** – deleting a task, note or link shows an Undo button for a few seconds
+* **Quick edits** – edit a task with the pencil button, clear all completed tasks at once
+* **Shortcuts** – Enter adds a task, Ctrl + Enter saves a note, Esc cancels editing
 * User input is rendered with `textContent` (never `innerHTML`) so typed HTML can't break the page
 
 ### 🌙 Dark Mode Support
