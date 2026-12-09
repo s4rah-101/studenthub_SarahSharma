@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useLocation } from "react-router-dom";
 import * as authApi from "../api/auth";
 import { TOKEN_KEY } from "../api/client";
 import { readStorage } from "../utils/storage";
@@ -27,6 +28,12 @@ export function AuthProvider({ children }) {
     const [notice, setNotice] = useState("");
     // true right after signing up, so the dashboard can say "Welcome"
     const [isNewUser, setIsNewUser] = useState(false);
+    // True after the user clicks "Log out" (not when a session expires)
+    const [signedOut, setSignedOut] = useState(false);
+    const { pathname } = useLocation();
+
+    // Once the user has left the page they logged out on, forget the flag
+    useEffect(() => { setSignedOut(false); }, [pathname]);
 
     const saveSession = useCallback(({ token: newToken, user: newUser }, isNew = false) => {
         localStorage.setItem(TOKEN_KEY, newToken);
@@ -38,7 +45,8 @@ export function AuthProvider({ children }) {
         setIsNewUser(isNew);
     }, []);
 
-    const logout = useCallback((message = "") => {
+    const logout = useCallback((message = "", { manual = false } = {}) => {
+        setSignedOut(manual);
         localStorage.removeItem(TOKEN_KEY);
         localStorage.removeItem(USER_KEY);
         setToken(null);
@@ -90,11 +98,12 @@ export function AuthProvider({ children }) {
         isLoggedIn: status === "authenticated" && Boolean(user),
         notice,
         isNewUser,
+        signedOut,
         clearNotice: () => setNotice(""),
         login,
         signup,
         logout
-    }), [user, token, status, notice, isNewUser, login, signup, logout]);
+    }), [user, token, status, notice, isNewUser, signedOut, login, signup, logout]);
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -68,9 +68,8 @@ export default function Navbar({ theme, onToggleTheme }) {
     }, [accountOpen]);
 
     function handleLogout() {
-        // Leave the protected page first, so it doesn't bounce to /login
+        logout("", { manual: true });
         navigate("/");
-        logout();
         showToast("You're logged out. See you soon!");
     }
 

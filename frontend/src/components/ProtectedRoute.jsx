@@ -16,10 +16,12 @@ export function PageLoader({ label = "Loading..." }) {
 // Only logged-in users can see these pages. Everyone else is sent to
 // /login, which remembers the page they wanted and returns them after.
 export function ProtectedRoute({ children }) {
-    const { status, isLoggedIn } = useAuth();
+    const { status, isLoggedIn, signedOut } = useAuth();
     const location = useLocation();
 
     if (status === "checking") return <PageLoader label="Checking your session..." />;
+    // Clicking "Log out" on a protected page goes home, not to the login form
+    if (!isLoggedIn && signedOut) return <Navigate to="/" replace />;
     if (!isLoggedIn) return <Navigate to="/login" replace state={{ from: location }} />;
     return children;
 }
