@@ -28,3 +28,13 @@ export function insertAt(list, item, index) {
     copy.splice(Math.min(index, copy.length), 0, item);
     return copy;
 }
+
+// Browser-only data (timer, habits, links) is saved per account,
+// e.g. "studenthub_habits:6650f0...", so two people on one laptop
+// don't see each other's ticks.
+export function userKey(base, userId) {
+    return userId ? `${base}:${userId}` : base;
+}
+
+// Newest first by createdAt (the order the API returns)
+export const byNewest = (a, b) => new Date(b.createdAt) - new Date(a.createdAt);

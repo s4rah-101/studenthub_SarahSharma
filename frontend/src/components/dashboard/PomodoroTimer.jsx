@@ -3,7 +3,9 @@ import PanelTitle from "./PanelTitle";
 import { ICONS } from "../Icon";
 import { useToast } from "../Toaster";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
-import { todayKey } from "../../utils/storage";
+import { todayKey, userKey } from "../../utils/storage";
+import { recordFocusSession } from "../../utils/history";
+import { useAuth } from "../../context/AuthContext";
 
 const POMO_KEY = "studenthub_pomodoro";
 const MINUTES = { focus: 25, break: 5 };
@@ -40,7 +42,8 @@ function formatTime(ms) {
  */
 export default function PomodoroTimer({ onSessionsChange }) {
     const showToast = useToast();
-    const [pomo, setPomo] = useLocalStorage(POMO_KEY, cleanPomo({}), cleanPomo);
+    const { user } = useAuth();
+    const [pomo, setPomo] = useLocalStorage(userKey(POMO_KEY, user?._id), cleanPomo({}), cleanPomo);
     const [now, setNow] = useState(() => Date.now());
 
     const running = pomo.endsAt !== null;
@@ -74,10 +77,13 @@ export default function PomodoroTimer({ onSessionsChange }) {
             return { date: today, sessions, mode, remaining: duration(mode), endsAt: null };
         });
 
+        // Keep a day-by-day count for the Analytics page
+        if (isFocus) recordFocusSession(user?._id, todayKey(new Date(pomo.endsAt)));
+
         showToast(isFocus ? "Focus session done. Take a 5 minute break." : "Break's over. Ready for the next session?");
         if (!endedWhileAway.current) playChime();
         endedWhileAway.current = false;
-    }, [running, left, pomo.endsAt, isFocus, setPomo, showToast]);
+    }, [running, left, pomo.endsAt, isFocus, setPomo, showToast, user]);
 
     // Let the Dashboard's stat card know the session count
     useEffect(() => {

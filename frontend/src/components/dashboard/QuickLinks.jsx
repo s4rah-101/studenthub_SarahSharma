@@ -3,7 +3,8 @@ import Icon, { ICONS } from "../Icon";
 import PanelTitle from "./PanelTitle";
 import { useToast } from "../Toaster";
 import { asList, useLocalStorage } from "../../hooks/useLocalStorage";
-import { insertAt, newId } from "../../utils/storage";
+import { insertAt, newId, userKey } from "../../utils/storage";
+import { useAuth } from "../../context/AuthContext";
 
 const LINK_KEY = "studenthub_links";
 const LINK_COLORS = ["bg-sky", "bg-butter", "bg-sage", "bg-lilac"];
@@ -35,7 +36,8 @@ const cleanLinks = value => asList(value)?.filter(link => link && link.id && typ
 // Save a name + web address as a bookmark card that opens in a new tab
 export default function QuickLinks() {
     const showToast = useToast();
-    const [links, setLinks] = useLocalStorage(LINK_KEY, [], cleanLinks);
+    const { user } = useAuth();
+    const [links, setLinks] = useLocalStorage(userKey(LINK_KEY, user?._id), [], cleanLinks);
     const [name, setName] = useState("");
     const [address, setAddress] = useState("");
     const [error, setError] = useState("");

@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import Icon, { ICONS } from "../Icon";
 import PanelTitle from "./PanelTitle";
 import { useToast } from "../Toaster";
-import { insertAt, newId } from "../../utils/storage";
+import { LoadError, SkeletonRows } from "../ui/LoadState";
+import * as api from "../../api/tasks";
+import { byNewest } from "../../utils/storage";
 
 const FILTERS = [
     { id: "all", label: "All" },
@@ -11,16 +13,18 @@ const FILTERS = [
 ];
 
 /**
- * Task Manager. The task list itself comes from the Dashboard as props
- * (`tasks` + `setTasks`), because the stat cards need it too.
- * Things only this panel cares about (the input text, the filter,
- * which task is being edited) are its own useState.
+ * Task Manager, saved in MongoDB through /api/tasks.
+ * `list` comes from the Dashboard (useApiList), because the stat cards
+ * need the tasks too. Ticking, editing and deleting update the screen
+ * straight away and are undone if the server says no.
  */
-export default function TaskManager({ tasks, setTasks }) {
+export default function TaskManager({ list }) {
+    const { items: tasks, setItems: setTasks, status, error, reload } = list;
     const showToast = useToast();
     const [text, setText] = useState("");
     const [filter, setFilter] = useState("all");
     const [editingId, setEditingId] = useState(null);
+    const [adding, setAdding] = useState(false);
     const inputRef = useRef(null);
 
     const visibleTasks = tasks.filter(task =>
@@ -28,54 +32,93 @@ export default function TaskManager({ tasks, setTasks }) {
     const doneCount = tasks.filter(task => task.completed).length;
     const leftCount = tasks.length - doneCount;
 
-    function addTask(event) {
+    const replace = saved => setTasks(current => current.map(t => (t._id === saved._id ? saved : t)));
+
+    async function addTask(event) {
         event.preventDefault();
         const value = text.trim();
         if (!value) {
-            inputRef.current.focus();
-            return;
+            showToast("Type a task first");
+            return inputRef.current.focus();
         }
 
-        setTasks(list => [{ id: newId(), text: value, completed: false }, ...list]);
-        setText("");
-        if (filter === "completed") setFilter("all");
-        showToast("Task added");
+        setAdding(true);
+        try {
+            const saved = await api.createTask({ text: value });
+            setTasks(current => [saved, ...current]);
+            setText("");
+            if (filter === "completed") setFilter("all");
+            showToast("Task added");
+        } catch (err) {
+            showToast(err.message);
+        } finally {
+            setAdding(false);
+            inputRef.current?.focus();
+        }
     }
 
-    function toggleTask(task) {
-        setTasks(list => list.map(t => (t.id === task.id ? { ...t, completed: !t.completed } : t)));
-        if (!task.completed) showToast("Nice, one less thing to do");
+    async function toggleTask(task) {
+        const completed = !task.completed;
+        replace({ ...task, completed, completedAt: completed ? new Date().toISOString() : null });
+        if (completed) showToast("Nice, one less thing to do");
+        try {
+            replace(await api.updateTask(task._id, { completed }));
+        } catch (err) {
+            replace(task); // put it back the way it was
+            showToast(err.message);
+        }
     }
 
-    function saveTask(task, newText) {
+    async function saveTask(task, newText) {
         setEditingId(null);
         const value = newText.trim();
         if (!value || value === task.text) return;
-        setTasks(list => list.map(t => (t.id === task.id ? { ...t, text: value } : t)));
-        showToast("Task updated");
+
+        replace({ ...task, text: value });
+        try {
+            replace(await api.updateTask(task._id, { text: value }));
+            showToast("Task updated");
+        } catch (err) {
+            replace(task);
+            showToast(err.message);
+        }
     }
 
-    function deleteTask(task) {
-        const index = tasks.findIndex(t => t.id === task.id);
-        setTasks(list => list.filter(t => t.id !== task.id));
-        showToast("Task deleted", {
-            label: "Undo",
-            onClick: () => setTasks(list => insertAt(list, task, index))
-        });
+    // Undo: create the task again with its old createdAt, so it returns to its place
+    async function restore(removed) {
+        try {
+            const restored = await Promise.all(removed.map(task =>
+                api.createTask({ text: task.text, completed: task.completed, createdAt: task.createdAt })));
+            setTasks(current => [...current, ...restored].sort(byNewest));
+        } catch (err) {
+            showToast(err.message);
+        }
     }
 
-    function clearCompleted() {
-        const before = tasks;
-        const removed = tasks.filter(task => task.completed).length;
-        setTasks(list => list.filter(task => !task.completed));
-        showToast("Cleared " + removed + (removed === 1 ? " task" : " tasks"), {
-            label: "Undo",
-            onClick: () => setTasks(list => {
-                // Put the finished tasks back in their old order, keeping any new ones on top
-                const added = list.filter(task => !before.some(old => old.id === task.id));
-                return [...added, ...before];
-            })
-        });
+    async function deleteTask(task) {
+        setTasks(current => current.filter(t => t._id !== task._id));
+        try {
+            await api.deleteTask(task._id);
+            showToast("Task deleted", { label: "Undo", onClick: () => restore([task]) });
+        } catch (err) {
+            setTasks(current => [...current, task].sort(byNewest));
+            showToast(err.message);
+        }
+    }
+
+    async function clearCompleted() {
+        const removed = tasks.filter(task => task.completed);
+        setTasks(current => current.filter(task => !task.completed));
+        try {
+            await api.clearCompletedTasks();
+            showToast("Cleared " + removed.length + (removed.length === 1 ? " task" : " tasks"), {
+                label: "Undo",
+                onClick: () => restore(removed)
+            });
+        } catch (err) {
+            setTasks(current => [...current, ...removed].sort(byNewest));
+            showToast(err.message);
+        }
     }
 
     return (
@@ -86,9 +129,11 @@ export default function TaskManager({ tasks, setTasks }) {
             <form onSubmit={addTask} className="flex flex-col gap-2.5 sm:flex-row">
                 <label htmlFor="taskInput" className="sr-only">New task</label>
                 <input id="taskInput" ref={inputRef} type="text" placeholder="What do you need to do?"
-                    className="field h-[50px] sm:flex-1" maxLength={120} autoComplete="off"
-                    value={text} onChange={event => setText(event.target.value)} />
-                <button className="btn-dark" type="submit">Add Task</button>
+                    className="field h-[50px] sm:flex-1" maxLength={200} autoComplete="off"
+                    value={text} onChange={event => setText(event.target.value)} disabled={status !== "ready"} />
+                <button className="btn-dark" type="submit" disabled={adding || status !== "ready"}>
+                    {adding ? "Adding..." : "Add Task"}
+                </button>
             </form>
 
             <div className="mt-[18px] flex gap-1.5" role="group" aria-label="Filter tasks">
@@ -101,23 +146,28 @@ export default function TaskManager({ tasks, setTasks }) {
                 ))}
             </div>
 
-            <ul className="mt-4">
-                {visibleTasks.length === 0 && (
-                    <li className="empty-message">
-                        {tasks.length === 0 ? "No tasks yet. Add your first one above!" : "Nothing here for this filter."}
-                    </li>
-                )}
+            {status === "loading" && <SkeletonRows rows={4} />}
+            {status === "error" && <LoadError message={error} onRetry={reload} />}
 
-                {visibleTasks.map(task => (
-                    <TaskItem key={task.id} task={task}
-                        editing={editingId === task.id}
-                        onToggle={() => toggleTask(task)}
-                        onEdit={() => setEditingId(task.id)}
-                        onSave={newText => saveTask(task, newText)}
-                        onCancel={() => setEditingId(null)}
-                        onDelete={() => deleteTask(task)} />
-                ))}
-            </ul>
+            {status === "ready" && (
+                <ul className="mt-4">
+                    {visibleTasks.length === 0 && (
+                        <li className="empty-message">
+                            {tasks.length === 0 ? "No tasks yet. Add your first one above!" : "Nothing here for this filter."}
+                        </li>
+                    )}
+
+                    {visibleTasks.map(task => (
+                        <TaskItem key={task._id} task={task}
+                            editing={editingId === task._id}
+                            onToggle={() => toggleTask(task)}
+                            onEdit={() => setEditingId(task._id)}
+                            onSave={newText => saveTask(task, newText)}
+                            onCancel={() => setEditingId(null)}
+                            onDelete={() => deleteTask(task)} />
+                    ))}
+                </ul>
+            )}
 
             <div className="mt-auto flex min-h-9 items-center justify-between gap-3 pt-5 text-sm text-muted">
                 <span>
@@ -168,7 +218,7 @@ function TaskItem({ task, editing, onToggle, onEdit, onSave, onCancel, onDelete 
     if (editing) {
         return (
             <li className={rowClass}>
-                <input ref={editInputRef} className="field h-10 min-w-0 flex-1 px-3 py-1.5" maxLength={120} aria-label="Edit task"
+                <input ref={editInputRef} className="field h-10 min-w-0 flex-1 px-3 py-1.5" maxLength={200} aria-label="Edit task"
                     value={draft}
                     onChange={event => setDraft(event.target.value)}
                     onBlur={() => finish(() => onSave(draft))}

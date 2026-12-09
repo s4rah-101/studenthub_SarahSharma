@@ -1,177 +1,246 @@
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import Icon, { ICONS } from "../Icon";
 import PanelTitle from "./PanelTitle";
 import { useToast } from "../Toaster";
-import { addExpense, deleteExpense, getExpenses } from "../../api/expenses";
+import { LoadError, SkeletonRows } from "../ui/LoadState";
+import * as api from "../../api/entries";
 import { todayKey } from "../../utils/storage";
+import { CATEGORIES, formatMoney, summarize, toCsv } from "../../utils/money";
 
-// Same list as the backend model (backend/models/Expense.js)
-const CATEGORIES = ["Food", "Transport", "Study", "Rent", "Fun", "Other"];
+const TYPE_FILTERS = [
+    { id: "all", label: "All" },
+    { id: "income", label: "Income" },
+    { id: "expense", label: "Expenses" }
+];
 
-const CATEGORY_COLORS = {
-    Food: "bg-butter",
-    Transport: "bg-sky",
-    Study: "bg-sage",
-    Rent: "bg-lilac",
-    Fun: "bg-[#F6D9CF]",
-    Other: "bg-[#E8E2D6]"
-};
-
-const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 });
 const shortDate = date => new Date(date).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
 // Newest first (same order as the API)
 const byDate = (a, b) => new Date(b.date) - new Date(a.date) || new Date(b.createdAt) - new Date(a.createdAt);
 
+// "2026-07-01T06:30:00Z" -> "2026-07-01" in local time, for the date input
+const toDateInput = date => todayKey(new Date(date));
+
+const emptyForm = type => ({ type, title: "", amount: "", category: CATEGORIES[type][0], date: todayKey() });
+
 /**
- * Expense Tracker, saved in MongoDB through the Express API.
- * - useEffect loads all expenses (GET) when the component mounts
- * - the form sends a POST, the × button sends a DELETE
- * - after each request the `expenses` state is updated, so the list,
- *   totals and filters change without reloading the page
+ * Expense Tracker: income and expenses, saved in MongoDB via /api/expenses.
+ * - The Dashboard loads the entries (GET) and passes them in as `list`
+ * - Add sends POST, edit sends PUT, delete sends DELETE; state is updated
+ *   after each, so the balance and list change without reloading
+ * - Filtering by type and category happens here in the browser
  */
-export default function ExpenseTracker({ onTotalChange }) {
+export default function ExpenseTracker({ list }) {
+    const { items: entries, setItems: setEntries, status, error, reload } = list;
     const showToast = useToast();
 
-    const [expenses, setExpenses] = useState([]);
-    const [status, setStatus] = useState("loading"); // "loading" | "ready" | "error"
-    const [loadError, setLoadError] = useState("");
-    const [filter, setFilter] = useState("All");
-
-    // Form fields
-    const [title, setTitle] = useState("");
-    const [amount, setAmount] = useState("");
-    const [category, setCategory] = useState("Food");
-    const [date, setDate] = useState(todayKey);
+    const [form, setForm] = useState(() => emptyForm("expense"));
+    const [editingId, setEditingId] = useState(null);
     const [formError, setFormError] = useState("");
     const [saving, setSaving] = useState(false);
-    const [deletingId, setDeletingId] = useState(null);
+    const [typeFilter, setTypeFilter] = useState("all");
+    const [categoryFilter, setCategoryFilter] = useState("all");
+    const formRef = useRef(null);
+    const titleRef = useRef(null);
+    const amountRef = useRef(null);
 
-    // Load expenses from the backend when the component mounts
-    // (and again when "Try again" bumps reloadKey)
-    const [reloadKey, setReloadKey] = useState(0);
+    // Balance: worked out from state, so it updates after every change
+    const { income, expenses, balance } = summarize(entries);
 
-    useEffect(() => {
-        let cancelled = false; // ignore the answer if the component has gone away
-        setStatus("loading");
+    const byType = typeFilter === "all" ? entries : entries.filter(entry => entry.type === typeFilter);
+    const categoryOptions = [...new Set(byType.map(entry => entry.category))].sort();
+    const activeCategory = categoryOptions.includes(categoryFilter) ? categoryFilter : "all";
+    const shown = activeCategory === "all" ? byType : byType.filter(entry => entry.category === activeCategory);
+    const shownNet = summarize(shown).balance;
 
-        getExpenses()
-            .then(data => {
-                if (cancelled) return;
-                setExpenses([...data].sort(byDate));
-                setStatus("ready");
-            })
-            .catch(error => {
-                if (cancelled) return;
-                setLoadError(error.message);
-                setStatus("error");
-            });
+    const update = changes => {
+        setForm(current => ({ ...current, ...changes }));
+        setFormError("");
+    };
 
-        return () => { cancelled = true; };
-    }, [reloadKey]);
+    function switchType(type) {
+        if (type === form.type) return;
+        // Keep what was typed, pick a category that fits the new type
+        update({ type, category: CATEGORIES[type][0] });
+    }
 
-    // Totals are worked out from state, so they update after every add / delete
-    const total = expenses.reduce((sum, expense) => sum + expense.amount, 0);
-    const shown = filter === "All" ? expenses : expenses.filter(expense => expense.category === filter);
-    const shownTotal = shown.reduce((sum, expense) => sum + expense.amount, 0);
-    const usedCategories = CATEGORIES.filter(name => expenses.some(expense => expense.category === name));
+    function startEditing(entry) {
+        setEditingId(entry._id);
+        setForm({
+            type: entry.type,
+            title: entry.title,
+            amount: String(entry.amount),
+            category: entry.category,
+            date: toDateInput(entry.date)
+        });
+        setFormError("");
+        formRef.current.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        titleRef.current.focus({ preventScroll: true });
+    }
 
-    // Let the Dashboard's stat card show the total
-    useEffect(() => {
-        onTotalChange?.(status === "ready" ? total : null);
-    }, [total, status, onTotalChange]);
+    function cancelEditing() {
+        setEditingId(null);
+        setForm(current => emptyForm(current.type));
+        setFormError("");
+    }
 
-    // If the selected category has no expenses left, go back to "All"
-    const filterIsEmpty = filter !== "All" && status === "ready" && !usedCategories.includes(filter);
-    useEffect(() => {
-        if (filterIsEmpty) setFilter("All");
-    }, [filterIsEmpty]);
-
-    async function handleAdd(event) {
+    async function handleSubmit(event) {
         event.preventDefault();
-        const cleanTitle = title.trim();
-        const value = Number(amount);
+        const title = form.title.trim();
+        const amount = Number(form.amount);
 
-        if (!cleanTitle) return setFormError("Give the expense a title.");
-        if (!amount || !(value > 0)) return setFormError("Enter an amount more than 0.");
+        if (!title) {
+            setFormError("Give the entry a title.");
+            return titleRef.current.focus();
+        }
+        if (!form.amount || !(amount > 0)) {
+            setFormError("Enter an amount more than 0.");
+            return amountRef.current.focus();
+        }
+
+        const payload = {
+            type: form.type,
+            title,
+            amount: Math.round(amount * 100) / 100,
+            category: form.category,
+            // Midday local time, so the date never shifts a day across time zones
+            date: new Date(form.date + "T12:00:00").toISOString()
+        };
 
         setSaving(true);
         setFormError("");
         try {
-            // Midday local time, so the date never shifts a day across time zones
-            const saved = await addExpense({
-                title: cleanTitle,
-                amount: Math.round(value * 100) / 100,
-                category,
-                date: new Date(date + "T12:00:00").toISOString()
-            });
-            setExpenses(list => [saved, ...list].sort(byDate));
-            setTitle("");
-            setAmount("");
-            showToast("Expense added");
-        } catch (error) {
-            setFormError(error.message);
+            if (editingId) {
+                const saved = await api.updateEntry(editingId, payload);
+                setEntries(current => current.map(e => (e._id === saved._id ? saved : e)).sort(byDate));
+                showToast("Entry updated");
+                setEditingId(null);
+            } else {
+                const saved = await api.createEntry(payload);
+                setEntries(current => [saved, ...current].sort(byDate));
+                showToast(form.type === "income" ? "Income added" : "Expense added");
+            }
+            setForm(emptyForm(form.type));
+            titleRef.current.focus();
+        } catch (err) {
+            setFormError(err.message);
         } finally {
             setSaving(false);
         }
     }
 
-    async function handleDelete(expense) {
-        setDeletingId(expense._id);
+    async function restore(entry) {
         try {
-            await deleteExpense(expense._id);
-            setExpenses(list => list.filter(item => item._id !== expense._id));
-            showToast("Expense deleted");
-        } catch (error) {
-            showToast(error.message);
-        } finally {
-            setDeletingId(null);
+            const { type, title, amount, category, date } = entry;
+            const saved = await api.createEntry({ type, title, amount, category, date });
+            setEntries(current => [...current, saved].sort(byDate));
+        } catch (err) {
+            showToast(err.message);
         }
     }
+
+    async function handleDelete(entry) {
+        setEntries(current => current.filter(e => e._id !== entry._id));
+        if (editingId === entry._id) cancelEditing();
+        try {
+            await api.deleteEntry(entry._id);
+            showToast(entry.type === "income" ? "Income deleted" : "Expense deleted", { label: "Undo", onClick: () => restore(entry) });
+        } catch (err) {
+            setEntries(current => [...current, entry].sort(byDate));
+            showToast(err.message);
+        }
+    }
+
+    function exportCsv() {
+        const blob = new Blob([toCsv(shown)], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `studenthub-money-${todayKey()}.csv`;
+        link.click();
+        URL.revokeObjectURL(url);
+        showToast(`Downloaded ${shown.length} ${shown.length === 1 ? "entry" : "entries"}`);
+    }
+
+    const isIncome = form.type === "income";
+    const ready = status === "ready";
 
     return (
         <div className="panel" id="expenses">
 
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                <PanelTitle icon={ICONS.wallet} color="bg-lilac" className="mb-0">Expense Tracker</PanelTitle>
-                <span className="flex items-center gap-2 text-sm text-muted">
-                    <span className={"size-2 rounded-full " + (status === "error" ? "bg-accent" : status === "ready" ? "bg-[#5FA55A]" : "bg-line")} />
-                    {status === "error" ? "offline" : status === "ready" ? "saved in MongoDB" : "connecting..."}
-                </span>
+            <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <PanelTitle icon={ICONS.wallet} color="bg-lilac" className="mb-1">Expense Tracker</PanelTitle>
+                    <p className="text-sm text-muted sm:pl-12">Track money coming in and going out. Saved to your account.</p>
+                </div>
+                <button type="button" className="btn-ghost inline-flex h-10 items-center gap-2 text-sm" onClick={exportCsv}
+                    disabled={!ready || shown.length === 0}>
+                    <Icon d={ICONS.download} /> Export CSV
+                </button>
             </div>
 
-            <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+            {/* ---------- Balance: income - expenses = net ---------- */}
+            <div className="grid gap-3 sm:grid-cols-3">
+                <BalanceCard label="Total income" icon={ICONS.trendUp} tone="income" value={ready ? formatMoney(income) : null} />
+                <BalanceCard label="Total expenses" icon={ICONS.trendDown} tone="expense" value={ready ? formatMoney(expenses) : null} />
+                <BalanceCard label="Net balance" icon={ICONS.wallet} tone={balance >= 0 ? "income" : "expense"} strong
+                    value={ready ? (balance < 0 ? "−" : "") + formatMoney(Math.abs(balance)) : null}
+                    caption="Income − Expenses" />
+            </div>
 
-                {/* ---------- Add expense form ---------- */}
-                <form onSubmit={handleAdd} className="flex flex-col gap-3" noValidate>
+            <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.55fr)]">
+
+                {/* ---------- Add / edit form ---------- */}
+                <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-3.5" noValidate
+                    onKeyDown={event => { if (event.key === "Escape" && editingId) cancelEditing(); }}>
+
+                    <div className="flex items-center justify-between">
+                        <h3 className="font-display text-xl font-semibold">{editingId ? "Edit entry" : "New entry"}</h3>
+                        {editingId && <span className="rounded-full bg-butter px-2.5 py-0.5 text-xs font-semibold text-coal">editing</span>}
+                    </div>
+
+                    {/* Type: Income or Expense */}
+                    <div className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-paper p-1" role="radiogroup" aria-label="Entry type">
+                        {["expense", "income"].map(type => {
+                            const selected = form.type === type;
+                            return (
+                                <button key={type} type="button" role="radio" aria-checked={selected} onClick={() => switchType(type)}
+                                    className={"flex h-10 items-center justify-center gap-1.5 rounded-lg text-[15px] font-semibold transition " +
+                                        (selected ? (type === "income" ? "bg-income text-white shadow-sm dark:text-coal" : "bg-expense text-white shadow-sm dark:text-coal") : "text-muted hover:text-ink")}>
+                                    <Icon d={type === "income" ? ICONS.plus : ICONS.minus} className="size-4 stroke-[2.4]" />
+                                    {type === "income" ? "Income" : "Expense"}
+                                </button>
+                            );
+                        })}
+                    </div>
+
                     <div>
-                        <label htmlFor="expenseTitle" className="mb-1.5 block text-sm font-medium">What did you spend on?</label>
-                        <input id="expenseTitle" type="text" className="field h-[50px]" placeholder="e.g. Lunch at the canteen"
-                            maxLength={80} autoComplete="off" value={title}
-                            onChange={event => { setTitle(event.target.value); setFormError(""); }} />
+                        <label htmlFor="entryTitle" className="mb-1.5 block text-sm font-medium">{isIncome ? "Where did it come from?" : "What did you spend on?"}</label>
+                        <input id="entryTitle" ref={titleRef} type="text" className="field h-[50px]" maxLength={80} autoComplete="off"
+                            placeholder={isIncome ? "e.g. Monthly allowance" : "e.g. Lunch at the canteen"}
+                            value={form.title} onChange={event => update({ title: event.target.value })} disabled={!ready} />
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
                         <div>
-                            <label htmlFor="expenseAmount" className="mb-1.5 block text-sm font-medium">Amount (₹)</label>
-                            <input id="expenseAmount" type="number" inputMode="decimal" min="0.01" step="0.01" className="field h-[50px]"
-                                placeholder="0" value={amount}
-                                onChange={event => { setAmount(event.target.value); setFormError(""); }} />
+                            <label htmlFor="entryAmount" className="mb-1.5 block text-sm font-medium">Amount (₹)</label>
+                            <input id="entryAmount" ref={amountRef} type="number" inputMode="decimal" min="0.01" step="0.01" className="field h-[50px]"
+                                placeholder="0" value={form.amount} onChange={event => update({ amount: event.target.value })} disabled={!ready} />
                         </div>
                         <div>
-                            <label htmlFor="expenseDate" className="mb-1.5 block text-sm font-medium">Date</label>
-                            <input id="expenseDate" type="date" className="field h-[50px] py-2" value={date} max={todayKey()}
-                                onChange={event => setDate(event.target.value || todayKey())} />
+                            <label htmlFor="entryDate" className="mb-1.5 block text-sm font-medium">Date</label>
+                            <input id="entryDate" type="date" className="field h-[50px] py-2" max={todayKey()}
+                                value={form.date} onChange={event => update({ date: event.target.value || todayKey() })} disabled={!ready} />
                         </div>
                     </div>
 
-                    <fieldset>
+                    <fieldset disabled={!ready}>
                         <legend className="mb-1.5 block text-sm font-medium">Category</legend>
                         <div className="flex flex-wrap gap-1.5">
-                            {CATEGORIES.map(name => (
+                            {CATEGORIES[form.type].map(name => (
                                 <label key={name} className="cursor-pointer">
-                                    <input type="radio" name="expenseCategory" value={name} className="peer sr-only"
-                                        checked={category === name} onChange={() => setCategory(name)} />
+                                    <input type="radio" name="entryCategory" value={name} className="peer sr-only"
+                                        checked={form.category === name} onChange={() => update({ category: name })} />
                                     <span className="pill inline-block peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
                                         {name}
                                     </span>
@@ -180,79 +249,138 @@ export default function ExpenseTracker({ onTotalChange }) {
                         </div>
                     </fieldset>
 
-                    <button type="submit" className="btn-dark mt-1" disabled={saving || status === "error"}>
-                        {saving ? "Saving..." : "Add Expense"}
-                    </button>
+                    <div className="mt-1 flex gap-2.5">
+                        <button type="submit" className="btn-dark flex-1" disabled={saving || !ready}>
+                            {saving ? "Saving..." : editingId ? "Save changes" : isIncome ? "Add Income" : "Add Expense"}
+                        </button>
+                        {editingId && <button type="button" className="btn-ghost" onClick={cancelEditing}>Cancel</button>}
+                    </div>
 
-                    <p className="text-sm text-accent empty:hidden" role="alert">{formError}</p>
+                    {formError && (
+                        <p className="field-error" role="alert">
+                            <Icon d={ICONS.alert} className="size-4 shrink-0" />
+                            {formError}
+                        </p>
+                    )}
                 </form>
 
-                {/* ---------- Summary, filter and list ---------- */}
+                {/* ---------- Filters and list ---------- */}
                 <div className="min-w-0">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex gap-1.5" role="group" aria-label="Show income, expenses or both">
+                            {TYPE_FILTERS.map(option => (
+                                <button key={option.id} type="button" aria-pressed={typeFilter === option.id}
+                                    className={"pill" + (typeFilter === option.id ? " active" : "")}
+                                    onClick={() => setTypeFilter(option.id)}>
+                                    {option.label}
+                                </button>
+                            ))}
+                        </div>
 
-                    <div className="grid grid-cols-2 gap-3">
-                        <div className="rounded-xl bg-paper px-4 py-3.5">
-                            <p className="text-sm text-muted">Total spent</p>
-                            <p className="font-display text-[1.9rem] leading-tight font-medium tabular-nums">{status === "ready" ? money.format(total) : "–"}</p>
-                        </div>
-                        <div className="rounded-xl bg-paper px-4 py-3.5">
-                            <p className="text-sm text-muted">{filter === "All" ? "Expenses" : filter + " total"}</p>
-                            <p className="font-display text-[1.9rem] leading-tight font-medium tabular-nums">
-                                {status !== "ready" ? "–" : filter === "All" ? expenses.length : money.format(shownTotal)}
-                            </p>
-                        </div>
+                        <label className="flex items-center gap-2 text-sm text-muted">
+                            <span className="sr-only sm:not-sr-only">Category</span>
+                            <select className="field h-9 w-auto cursor-pointer rounded-full py-0 pr-8 pl-3.5 text-sm"
+                                value={activeCategory} onChange={event => setCategoryFilter(event.target.value)}
+                                disabled={categoryOptions.length === 0}>
+                                <option value="all">All categories</option>
+                                {categoryOptions.map(name => <option key={name} value={name}>{name}</option>)}
+                            </select>
+                        </label>
                     </div>
 
-                    {/* Filtering happens here in the browser, no extra API call */}
-                    <div className="mt-4 flex flex-wrap gap-1.5" role="group" aria-label="Filter expenses by category">
-                        {["All", ...usedCategories].map(name => (
-                            <button key={name} type="button" aria-pressed={filter === name}
-                                className={"pill" + (filter === name ? " active" : "")}
-                                onClick={() => setFilter(name)}>
-                                {name}
-                            </button>
-                        ))}
-                    </div>
+                    {status === "loading" && <SkeletonRows rows={4} className="h-14" />}
+                    {status === "error" && <LoadError message={error} onRetry={reload} />}
 
-                    <ul className="mt-3">
-                        {status === "loading" && <li className="empty-message">Loading expenses...</li>}
+                    {ready && (
+                        <>
+                            <ul className="mt-3">
+                                {shown.length === 0 && (
+                                    <li className="empty-message">
+                                        {entries.length === 0
+                                            ? "No entries yet. Add your allowance or your first expense."
+                                            : "Nothing matches these filters."}
+                                    </li>
+                                )}
 
-                        {status === "error" && (
-                            <li className="empty-message">
-                                <p>{loadError}</p>
-                                <p className="mt-1 text-sm">Run <kbd>npm run dev</kbd> in the <code>backend</code> folder, then try again.</p>
-                                <button type="button" className="btn-ghost mt-3 h-10 gap-2" onClick={() => setReloadKey(key => key + 1)}>
-                                    <span className="inline-flex items-center gap-2"><Icon d={ICONS.refresh} /> Try again</span>
-                                </button>
-                            </li>
-                        )}
+                                {shown.map(entry => (
+                                    <EntryRow key={entry._id} entry={entry} editing={editingId === entry._id}
+                                        onEdit={() => startEditing(entry)} onDelete={() => handleDelete(entry)} />
+                                ))}
+                            </ul>
 
-                        {status === "ready" && expenses.length === 0 && (
-                            <li className="empty-message">No expenses yet. Add your first one.</li>
-                        )}
-
-                        {status === "ready" && shown.map(expense => (
-                            <li key={expense._id}
-                                className={"flex items-center gap-3 border-b border-dashed border-line py-3 transition duration-300 last:border-b-0 starting:-translate-y-2 starting:opacity-0 " +
-                                    (deletingId === expense._id ? "opacity-40" : "")}>
-                                <span className={"shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold text-coal " + (CATEGORY_COLORS[expense.category] || CATEGORY_COLORS.Other)}>
-                                    {expense.category}
-                                </span>
-                                <span className="min-w-0 flex-1">
-                                    <span className="block truncate font-medium">{expense.title}</span>
-                                    <span className="block text-sm text-muted">{shortDate(expense.date)}</span>
-                                </span>
-                                <span className="shrink-0 font-medium tabular-nums">{money.format(expense.amount)}</span>
-                                <button type="button" className="icon-btn" disabled={deletingId === expense._id}
-                                    aria-label={"Delete expense: " + expense.title} onClick={() => handleDelete(expense)}>
-                                    <Icon d={ICONS.close} />
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
+                            {shown.length > 0 && (
+                                <p className="mt-3 flex justify-between border-t border-line pt-3 text-sm text-muted">
+                                    <span>{shown.length} {shown.length === 1 ? "entry" : "entries"} shown</span>
+                                    <span>Net of shown: <strong className={shownNet >= 0 ? "text-income" : "text-expense"}>
+                                        {(shownNet < 0 ? "−" : "+") + formatMoney(Math.abs(shownNet))}
+                                    </strong></span>
+                                </p>
+                            )}
+                        </>
+                    )}
                 </div>
 
             </div>
         </div>
+    );
+}
+
+function BalanceCard({ label, value, icon, tone, caption, strong }) {
+    const color = tone === "income" ? "text-income" : "text-expense";
+    const soft = tone === "income" ? "bg-income-soft" : "bg-expense-soft";
+
+    return (
+        <div className={"rounded-xl px-4 py-3.5 " + (strong ? "border-2 border-line bg-surface" : "bg-paper")}>
+            <p className="flex items-center gap-2 text-sm text-muted">
+                <span className={"grid size-6 place-items-center rounded-full " + soft + " " + color}>
+                    <Icon d={icon} className="size-3.5 stroke-[2.2]" />
+                </span>
+                {label}
+            </p>
+            {value === null ? (
+                <div className="skeleton mt-2 h-8 w-32" />
+            ) : (
+                <p key={value} className={"mt-1 truncate font-display text-[1.75rem] leading-tight font-medium tabular-nums transition duration-300 starting:opacity-40 " + (strong ? color : "")}>
+                    {value}
+                </p>
+            )}
+            {caption && <p className="text-xs text-muted">{caption}</p>}
+        </div>
+    );
+}
+
+// Income rows are green, expense rows red (bar, amount and sign)
+function EntryRow({ entry, editing, onEdit, onDelete }) {
+    const isIncome = entry.type === "income";
+
+    return (
+        <li className={"group relative flex items-center gap-3 border-b border-dashed border-line py-3 pr-1 pl-4 transition duration-300 last:border-b-0 starting:-translate-y-2 starting:opacity-0 " +
+            (editing ? "rounded-lg bg-butter/30" : "")}>
+            <span className={"absolute top-3 bottom-3 left-0 w-1 rounded-full " + (isIncome ? "bg-income" : "bg-expense")} aria-hidden="true" />
+
+            <span className="min-w-0 flex-1">
+                <span className="block truncate font-medium">{entry.title}</span>
+                <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-muted">
+                    <span className={"rounded-md px-1.5 py-px text-xs font-semibold " + (isIncome ? "bg-income-soft text-income" : "bg-expense-soft text-expense")}>
+                        {entry.category}
+                    </span>
+                    {shortDate(entry.date)}
+                </span>
+            </span>
+
+            <span className={"shrink-0 font-semibold tabular-nums " + (isIncome ? "text-income" : "text-expense")}>
+                <span className="sr-only">{isIncome ? "Income" : "Expense"}: </span>
+                {(isIncome ? "+" : "−") + formatMoney(entry.amount)}
+            </span>
+
+            <span className="flex shrink-0">
+                <button type="button" className="icon-btn" aria-label={"Edit entry: " + entry.title} onClick={onEdit}>
+                    <Icon d={ICONS.edit} />
+                </button>
+                <button type="button" className="icon-btn" aria-label={"Delete entry: " + entry.title} onClick={onDelete}>
+                    <Icon d={ICONS.close} />
+                </button>
+            </span>
+        </li>
     );
 }

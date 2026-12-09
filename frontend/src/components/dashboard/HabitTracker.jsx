@@ -3,10 +3,12 @@ import Icon, { ICONS } from "../Icon";
 import PanelTitle from "./PanelTitle";
 import { useToast } from "../Toaster";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
-import { todayKey } from "../../utils/storage";
+import { todayKey, userKey } from "../../utils/storage";
+import { recordHabits } from "../../utils/history";
+import { useAuth } from "../../context/AuthContext";
 
 const HABIT_KEY = "studenthub_habits";
-const HABITS = [
+export const HABITS = [
     { id: "read", name: "Read for 20 minutes", icon: "M4 5.5A1.5 1.5 0 0 1 5.5 4H19v14H5.5A1.5 1.5 0 0 0 4 19.5zM4 19.5A1.5 1.5 0 0 0 5.5 21H19v-3" },
     { id: "exercise", name: "Exercise", icon: "M3 12h4l3-8 4 16 3-8h4" },
     { id: "water", name: "Drink 8 glasses of water", icon: "M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" },
@@ -23,7 +25,8 @@ function cleanHabits(saved) {
 // Saved: today's date + the ticked habits. Ticks clear at midnight.
 export default function HabitTracker() {
     const showToast = useToast();
-    const [habits, setHabits] = useLocalStorage(HABIT_KEY, { date: todayKey(), done: [] }, cleanHabits);
+    const { user } = useAuth();
+    const [habits, setHabits] = useLocalStorage(userKey(HABIT_KEY, user?._id), { date: todayKey(), done: [] }, cleanHabits);
     const [today, setToday] = useState(todayKey);
 
     // Notice when the date changes while the page stays open
@@ -49,11 +52,13 @@ export default function HabitTracker() {
         const isDone = done.includes(id);
         const next = isDone ? done.filter(doneId => doneId !== id) : [...done, id];
         setHabits({ date: today, done: next });
+        recordHabits(user?._id, today, next); // for the heatmap on the Analytics page
         if (!isDone && next.length === HABITS.length) showToast("All habits done today. Nice work!");
     }
 
     function resetHabits() {
         setHabits({ date: today, done: [] });
+        recordHabits(user?._id, today, []);
         showToast("Habits reset for today");
     }
 
