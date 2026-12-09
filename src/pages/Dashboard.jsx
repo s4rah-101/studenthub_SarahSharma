@@ -1,7 +1,10 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import StatsOverview from "../components/dashboard/StatsOverview";
 import TaskManager from "../components/dashboard/TaskManager";
 import StickyNotes from "../components/dashboard/StickyNotes";
+import PomodoroTimer from "../components/dashboard/PomodoroTimer";
+import HabitTracker from "../components/dashboard/HabitTracker";
+import QuickLinks from "../components/dashboard/QuickLinks";
 import { asList, useLocalStorage } from "../hooks/useLocalStorage";
 import { usePageAnimations } from "../hooks/usePageAnimations";
 
@@ -11,7 +14,10 @@ const cleanNotes = value => asList(value)?.filter(n => n && n.id && typeof n.tit
 
 const JUMP_LINKS = [
     { href: "#tasks", label: "Tasks" },
-    { href: "#notes", label: "Notes" }
+    { href: "#notes", label: "Notes" },
+    { href: "#pomodoro", label: "Timer" },
+    { href: "#habits", label: "Habits" },
+    { href: "#links", label: "Links" }
 ];
 
 export default function Dashboard() {
@@ -22,6 +28,9 @@ export default function Dashboard() {
     // stat cards need them too. They are passed down as props.
     const [tasks, setTasks] = useLocalStorage("studenthub_tasks", [], cleanTasks);
     const [notes, setNotes] = useLocalStorage("studenthub_notes", [], cleanNotes);
+
+    // The Pomodoro timer reports today's session count for the stat card
+    const [focusSessions, setFocusSessions] = useState(0);
 
     const now = new Date();
     const hour = now.getHours();
@@ -50,11 +59,18 @@ export default function Dashboard() {
                     </nav>
                 </header>
 
-                <StatsOverview tasks={tasks} noteCount={notes.length} focusSessions={0} />
+                <StatsOverview tasks={tasks} noteCount={notes.length} focusSessions={focusSessions} />
 
                 <div className="mt-7 grid gap-6 lg:grid-cols-2">
                     <TaskManager tasks={tasks} setTasks={setTasks} />
                     <StickyNotes notes={notes} setNotes={setNotes} />
+                </div>
+
+                {/* Focus tools: each keeps and saves its own state */}
+                <div className="mt-6 grid gap-6 lg:grid-cols-3">
+                    <PomodoroTimer onSessionsChange={setFocusSessions} />
+                    <HabitTracker />
+                    <QuickLinks />
                 </div>
 
             </div>
