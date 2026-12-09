@@ -4,7 +4,7 @@
 
 Each student has their own account (JWT authentication), and their data is saved in MongoDB through a REST API built with Express.
 
-Built by Sarah Sharma during the 6-week Full Stack Development Bootcamp (ISTE Summer School 2026, WebDev domain).
+A personal project by Sarah Sharma, built to keep my own semester on track.
 
 ---
 
@@ -59,6 +59,8 @@ Built by Sarah Sharma during the 6-week Full Stack Development Bootcamp (ISTE Su
 
 ### 🎨 Design
 * A calm "paper notebook" look, with **light and dark mode**.
+* **GSAP motion**: a word-by-word hero intro, scroll-triggered reveals, bars that grow and a heatmap that pops in, a 3D tilt on cards, magnetic buttons, smooth page transitions and a reading-progress bar. All of it switches off for people who prefer reduced motion.
+* Careful typography: Newsreader for headings (with optical sizing), Figtree for text, Caveat for handwritten notes, balanced headline wrapping.
 * Fully responsive, from 320px phones to wide screens.
 * **Loading skeletons**, error states with **Try again**, toasts, and Undo for anything destructive.
 * Accessible: labelled fields, keyboard friendly menus, visible focus and `prefers-reduced-motion` support.
@@ -69,7 +71,7 @@ Built by Sarah Sharma during the 6-week Full Stack Development Bootcamp (ISTE Su
 
 | Layer | Tools |
 |---|---|
-| Frontend | React 19, Vite, React Router 7, Tailwind CSS 4, Recharts, GSAP |
+| Frontend | React 19, Vite, React Router 7, Tailwind CSS 4, GSAP (ScrollTrigger), Recharts |
 | Backend | Node.js, Express 5, Mongoose 9 |
 | Database | MongoDB Atlas |
 | Auth | JSON Web Tokens (`jsonwebtoken`), `bcryptjs` |
@@ -314,16 +316,17 @@ They are two separate deployments. The React app reads the API address from `VIT
 
 ---
 
-## 🗓️ Six Weeks of Progress
+## 🗺️ Roadmap
 
-* **Week 1**: a responsive landing page.
-* **Week 2**: an interactive dashboard saved in `localStorage`, styled with Tailwind CSS.
-* **Week 3**: rebuilt in **React** with components, hooks and **React Router**.
-* **Week 4**: an **Express + MongoDB** REST API powering the Expense Tracker.
-* **Week 5**: **JWT authentication**, per-user data, and the move to a frontend/backend monorepo ready for Vercel.
-* **Week 6**: income tracking, the **Analytics** page, API tests, **GitHub Actions CI**, and the final deployment.
+* ✅ Accounts with secure login (JWT)
+* ✅ Tasks, notes and money saved to the cloud
+* ✅ Analytics with charts and a habit heatmap
+* ✅ Dark mode and a layout that works on phones
+* ⬜ Monthly budgets with a heads-up when you overspend
+* ⬜ Deadline reminders for tasks
+* ⬜ Install on your phone like an app (PWA)
 
-## 📈 Learning Outcomes
+## 📈 What I Learned Building It
 
 * Building a REST API with Express in an MVC structure, with proper status codes
 * Modelling and validating data with Mongoose, and keeping each user's data separate
@@ -346,6 +349,4 @@ GitHub: https://github.com/s4rah-101
 
 ## 📜 License
 
-This project was created for educational and learning purposes as part of a Full Stack Development Bootcamp.
-
-© 2026 Sarah Sharma. All Rights Reserved.
+© 2026 Sarah Sharma. All rights reserved.

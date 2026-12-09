@@ -15,20 +15,20 @@ const BUILT_WITH = [
     { name: "Recharts", text: "The charts on the Analytics page, loaded only when you open it", color: "bg-butter" }
 ];
 
-// The 6-week plan for the project; `status` marks how far it has come
+// What's in StudentHub today, and what's planned next
 const ROADMAP = [
-    { week: 1, title: "A live, responsive landing page", status: "done" },
-    { week: 2, title: "An interactive dashboard with saved data", status: "done" },
-    { week: 3, title: "A React frontend with routing", status: "done" },
-    { week: 4, title: "A Node.js + MongoDB backend with REST APIs", status: "done" },
-    { week: 5, title: "Sign-in with JWT and cloud deployment", status: "done" },
-    { week: 6, title: "CI/CD, analytics and a final live demo", status: "now" }
+    { title: "Accounts with secure login (JWT)", status: "done" },
+    { title: "Tasks, notes and money saved to the cloud", status: "done" },
+    { title: "Analytics with charts and a habit heatmap", status: "done" },
+    { title: "Dark mode and a layout that works on phones", status: "done" },
+    { title: "Monthly budgets with a heads-up when you overspend", status: "next" },
+    { title: "Deadline reminders for tasks", status: "next" },
+    { title: "Install on your phone like an app", status: "next" }
 ];
 
 const STATUS_STYLE = {
-    done: { label: "done", dot: "bg-[#5FA55A]", text: "text-ink" },
-    now: { label: "this week", dot: "bg-accent", text: "text-ink font-semibold" },
-    next: { label: "coming up", dot: "bg-line", text: "text-muted" }
+    done: { label: "shipped", dot: "bg-[var(--chart-income)]", text: "text-ink" },
+    next: { label: "planned", dot: "bg-line ring-1 ring-muted/40", text: "text-muted" }
 };
 
 export default function About() {
@@ -40,13 +40,13 @@ export default function About() {
         <main ref={pageRef} className="px-[6%] pt-36 pb-24 md:pt-40">
 
             {/* ---------- About the project ---------- */}
-            <header className="mx-auto max-w-[720px] text-center">
+            <header className="mx-auto max-w-[720px] text-center" data-stagger>
                 <span className="eyebrow">about</span>
                 <h1 className="section-title">About StudentHub</h1>
                 <p className="mt-[22px] text-[1.1rem] leading-[1.85] text-muted">
-                    StudentHub is a productivity hub for students who want to manage assignments,
-                    schedules, goals and daily tasks in one place. It helps you stay organized,
-                    focused and on top of the semester.
+                    StudentHub keeps a student's tasks, notes, money, focus time and habits in one
+                    place, with charts that show how the semester is really going. I built it to run
+                    my own semester, and it's free for anyone to use.
                 </p>
                 <ul className="mt-[30px] flex flex-wrap justify-center gap-x-7 gap-y-2.5">
                     {PERKS.map(perk => (
@@ -58,14 +58,14 @@ export default function About() {
             <div className="mx-auto mt-20 grid max-w-6xl gap-6 lg:grid-cols-[1fr_1.4fr]">
 
                 {/* ---------- Profile card ---------- */}
-                <section className="panel tape relative items-center text-center lg:-rotate-1" data-reveal aria-labelledby="profile-heading">
+                <section className="panel tape relative items-center text-center lg:-rotate-1" data-reveal data-tilt aria-labelledby="profile-heading">
                     <span className="mt-4 grid size-24 place-items-center rounded-full bg-butter font-display text-3xl font-semibold text-coal shadow-[6px_-6px_0_-2px_var(--color-accent)]" aria-hidden="true">
                         SS
                     </span>
                     <h2 id="profile-heading" className="mt-6 text-[1.7rem] font-semibold">Sarah Sharma</h2>
                     <p className="text-muted">B.Tech Student</p>
                     <p className="mt-4 max-w-xs font-hand text-[1.45rem] leading-tight text-accent">
-                        built during the ISTE Summer School 2026, web dev track
+                        a personal project, built to keep my own semester on track
                     </p>
                     <a href="https://github.com/s4rah-101" className="btn-secondary mt-7 gap-2.5">
                         <Icon d={ICONS.github} className="size-5" /> github.com/s4rah-101
@@ -74,13 +74,12 @@ export default function About() {
 
                 {/* ---------- Roadmap ---------- */}
                 <section className="panel" data-reveal aria-labelledby="roadmap-heading">
-                    <h2 id="roadmap-heading" className="panel-title">The 6-week plan</h2>
-                    <ol className="flex flex-col">
+                    <h2 id="roadmap-heading" className="panel-title">Roadmap</h2>
+                    <ol className="flex flex-col" data-stagger>
                         {ROADMAP.map(step => {
                             const style = STATUS_STYLE[step.status];
                             return (
-                                <li key={step.week} className="flex items-center gap-4 border-b border-dashed border-line py-3.5 last:border-b-0">
-                                    <span className="w-16 shrink-0 font-display text-lg text-muted">Week {step.week}</span>
+                                <li key={step.title} className="flex items-center gap-4 border-b border-dashed border-line py-3.5 last:border-b-0">
                                     <span className={"flex-1 " + style.text}>{step.title}</span>
                                     <span className="flex shrink-0 items-center gap-2 text-sm text-muted">
                                         <span className={"size-2 rounded-full " + style.dot} /> {style.label}
@@ -96,7 +95,7 @@ export default function About() {
             {/* ---------- Built with ---------- */}
             <section className="mx-auto mt-20 max-w-6xl text-center" aria-labelledby="built-heading">
                 <span className="eyebrow" data-reveal>under the hood</span>
-                <h2 id="built-heading" className="section-title" data-reveal>How It's Built</h2>
+                <h2 id="built-heading" className="section-title" data-reveal>How it's built</h2>
 
                 <div className="mt-12 grid gap-5 text-left sm:grid-cols-2 lg:grid-cols-3" data-stagger>
                     {BUILT_WITH.map(item => (

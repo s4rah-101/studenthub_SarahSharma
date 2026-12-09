@@ -11,7 +11,7 @@ export default function Footer() {
 
                 <div>
                     <h3 className="mb-4 text-xl font-semibold">StudentHub</h3>
-                    <p className="text-muted">Your Academic Command Center.</p>
+                    <p className="text-muted">Your semester, on one page.</p>
                 </div>
 
                 <div>

@@ -5,7 +5,7 @@ import * as tasksApi from "../../api/tasks";
 import * as notesApi from "../../api/notes";
 import { readStorage } from "../../utils/storage";
 
-// Before accounts existed (Weeks 2-3), tasks and notes were saved only in
+// Before accounts existed, tasks and notes were saved only in
 // this browser. This offers to copy them into the logged-in account once.
 const OLD_TASKS = "studenthub_tasks";
 const OLD_NOTES = "studenthub_notes";

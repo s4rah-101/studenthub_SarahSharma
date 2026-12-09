@@ -10,7 +10,7 @@ import { useAuth } from "../../context/AuthContext";
 const POMO_KEY = "studenthub_pomodoro";
 const MINUTES = { focus: 25, break: 5 };
 const RING_LENGTH = 2 * Math.PI * 54; // circumference of the ring (r = 54)
-const PAGE_TITLE = "StudentHub | Academic Command Center";
+const PAGE_TITLE = "StudentHub · Your semester on one page";
 
 const duration = mode => MINUTES[mode] * 60 * 1000;
 
