@@ -4,6 +4,11 @@
 
 export const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:5000").replace(/\/$/, "");
 
+// A deployed build without VITE_API_URL would call localhost and fail quietly
+if (import.meta.env.PROD && !import.meta.env.VITE_API_URL) {
+    console.error("StudentHub: VITE_API_URL is not set. Add it in Vercel (Settings -> Environment Variables) and redeploy.");
+}
+
 export const TOKEN_KEY = "studenthub_token";
 
 export function getToken() {
