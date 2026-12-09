@@ -1,502 +1,296 @@
-
-
-// DARK MODE TOGGLE
+// ===============================
+// DARK MODE (saved in localStorage)
+// ===============================
 
 const themeToggle = document.getElementById("themeToggle");
 
+function applyTheme(theme) {
+    const isDark = theme === "dark";
+    document.body.classList.toggle("dark", isDark);
+    themeToggle.textContent = isDark ? "☀️" : "🌙";
+}
+
+applyTheme(localStorage.getItem("studenthub_theme"));
+
 themeToggle.addEventListener("click", () => {
-
-    document.body.classList.toggle("dark");
-
-    if(document.body.classList.contains("dark")){
-        themeToggle.textContent = "☀️";
-    }else{
-        themeToggle.textContent = "🌙";
-    }
-
+    const next = document.body.classList.contains("dark") ? "light" : "dark";
+    localStorage.setItem("studenthub_theme", next);
+    applyTheme(next);
 });
 
 
+// ===============================
 // SCROLL REVEAL ANIMATION
-
+// ===============================
 
 const revealElements = document.querySelectorAll(".reveal");
 
 function revealOnScroll() {
+    const revealPoint = 120;
 
     revealElements.forEach(element => {
-
-        const windowHeight = window.innerHeight;
-
-        const elementTop =
-            element.getBoundingClientRect().top;
-
-        const revealPoint = 120;
-
-        if(elementTop < windowHeight - revealPoint){
-
+        if (element.getBoundingClientRect().top < window.innerHeight - revealPoint) {
             element.classList.add("active");
-
         }
-
     });
-
 }
 
-window.addEventListener("scroll", revealOnScroll);
 
-revealOnScroll();
-
-
+// ===============================
 // ANIMATED COUNTERS
-
+// ===============================
 
 const counters = document.querySelectorAll(".counter");
-
+const statsSection = document.querySelector(".stats");
 let counterStarted = false;
 
-function startCounters() {
-
-    if(counterStarted) return;
-
-    const statsSection =
-        document.querySelector(".stats");
-
-    const sectionTop =
-        statsSection.getBoundingClientRect().top;
-
-    if(sectionTop < window.innerHeight - 100){
-
-        counterStarted = true;
-
-        counters.forEach(counter => {
-
-            const target =
-                parseInt(counter.getAttribute("data-target"));
-
-            let current = 0;
-
-            const increment =
-                target / 100;
-
-            const updateCounter = () => {
-
-                if(current < target){
-
-                    current += increment;
-
-                    counter.innerText =
-                        Math.ceil(current);
-
-                    requestAnimationFrame(updateCounter);
-
-                }else{
-
-                    if(target === 100){
-
-                        counter.innerText = "100%";
-
-                    }else if(target === 24){
-
-                        counter.innerText = "24+";
-
-                    }else{
-
-                        counter.innerText =
-                            target + "+";
-
-                    }
-
-                }
-
-            };
-
-            updateCounter();
-
-        });
-
-    }
-
+function formatCounter(target) {
+    if (target === 100) return "100%";
+    return target + "+";
 }
 
-window.addEventListener("scroll", startCounters);
+function startCounters() {
+    if (counterStarted) return;
+    if (statsSection.getBoundingClientRect().top >= window.innerHeight - 100) return;
 
-startCounters();
+    counterStarted = true;
 
+    counters.forEach(counter => {
+        const target = parseInt(counter.dataset.target, 10);
+        const increment = target / 100;
+        let current = 0;
 
+        const updateCounter = () => {
+            current += increment;
 
-// SMOOTH NAVBAR SHADOW
+            if (current < target) {
+                counter.textContent = Math.ceil(current);
+                requestAnimationFrame(updateCounter);
+            } else {
+                counter.textContent = formatCounter(target);
+            }
+        };
 
-
-const navbar =
-    document.querySelector(".navbar");
-
-window.addEventListener("scroll", () => {
-
-    if(window.scrollY > 50){
-
-        navbar.style.boxShadow =
-            "0 12px 40px rgba(0,0,0,0.15)";
-
-    }else{
-
-        navbar.style.boxShadow =
-            "0 10px 30px rgba(0,0,0,0.08)";
-
-    }
-
-});
+        updateCounter();
+    });
+}
 
 
+// ===============================
+// NAVBAR SHADOW + ACTIVE LINK
+// ===============================
 
-// ACTIVE NAV LINK HIGHLIGHT
+const navbar = document.querySelector(".navbar");
+const navLinks = document.querySelectorAll(".nav-links a");
+const linkedSections = Array.from(navLinks)
+    .map(link => document.querySelector(link.getAttribute("href")))
+    .filter(Boolean);
 
+function updateNavbar() {
+    navbar.classList.toggle("scrolled", window.scrollY > 50);
 
-const sections =
-    document.querySelectorAll("section");
+    let current = linkedSections[0].id;
 
-const navLinks =
-    document.querySelectorAll(".nav-links a");
-
-window.addEventListener("scroll", () => {
-
-    let current = "";
-
-    sections.forEach(section => {
-
-        const sectionTop =
-            section.offsetTop - 150;
-
-        const sectionHeight =
-            section.clientHeight;
-
-        if(window.scrollY >= sectionTop){
-
-            current =
-                section.getAttribute("id");
+    linkedSections.forEach(section => {
+        if (window.scrollY >= section.offsetTop - 150) {
+            current = section.id;
         }
-
     });
 
     navLinks.forEach(link => {
-
-        link.classList.remove("active-link");
-
-        if(
-            link.getAttribute("href")
-            .includes(current)
-        ){
-
-            link.classList.add("active-link");
-        }
-
+        link.classList.toggle("active-link", link.getAttribute("href") === "#" + current);
     });
-
-});
-
+}
 
 
-// BUTTON RIPPLE EFFECT
+// One scroll listener drives every scroll effect
+function onScroll() {
+    revealOnScroll();
+    startCounters();
+    updateNavbar();
+}
+
+window.addEventListener("scroll", onScroll, { passive: true });
+onScroll();
 
 
-const buttons =
-    document.querySelectorAll(
-        ".primary-btn, .nav-btn"
-    );
+// ===============================
+// LOCAL STORAGE HELPERS
+// ===============================
 
-buttons.forEach(button => {
+function load(key) {
+    try {
+        const value = JSON.parse(localStorage.getItem(key));
+        return Array.isArray(value) ? value : [];
+    } catch {
+        return [];
+    }
+}
 
-    button.addEventListener("mouseenter", () => {
+function save(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+}
 
-        button.style.transform =
-            "translateY(-4px) scale(1.03)";
-
-    });
-
-    button.addEventListener("mouseleave", () => {
-
-        button.style.transform =
-            "translateY(0) scale(1)";
-
-    });
-
-});
-
-
-
-// CONSOLE MESSAGE
-
-
-console.log(
-    "%c🎓 StudentHub Loaded Successfully!",
-    "color:#4f46e5; font-size:16px; font-weight:bold;"
-);
-
-
-
-
-
+// Builds an element and sets its text safely (no innerHTML with user input)
+function createElement(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+}
 
 
 // ===============================
 // TASK MANAGER
 // ===============================
 
-let tasks = JSON.parse(localStorage.getItem("studenthub_tasks")) || [];
+let tasks = load("studenthub_tasks");
+let notes = load("studenthub_notes");
 
+const taskForm = document.getElementById("taskForm");
 const taskInput = document.getElementById("taskInput");
-const addTaskBtn = document.getElementById("addTaskBtn");
 const taskList = document.getElementById("taskList");
 
-function saveTasks() {
-    localStorage.setItem("studenthub_tasks", JSON.stringify(tasks));
-}
-
 function updateStats() {
-
     document.getElementById("taskCount").textContent = tasks.length;
-
     document.getElementById("completedCount").textContent =
         tasks.filter(task => task.completed).length;
-
     document.getElementById("noteCount").textContent = notes.length;
 }
 
 function renderTasks() {
-
     taskList.innerHTML = "";
 
     if (tasks.length === 0) {
-
-        taskList.innerHTML =
-            `<p class="empty-message">No tasks yet.</p>`;
-
-        updateStats();
-        return;
+        taskList.appendChild(createElement("li", "empty-message", "No tasks yet. Add your first one above!"));
     }
 
     tasks.forEach(task => {
+        const li = createElement("li", "task-item");
+        const label = createElement("label");
 
-        const li = document.createElement("li");
-
-        li.className = "task-item";
-
-        li.innerHTML = `
-        <label>
-
-        <input type="checkbox"
-        ${task.completed ? "checked" : ""}>
-
-        <span class="${task.completed ? "completed" : ""}">
-        ${task.text}
-        </span>
-
-        </label>
-
-        <button class="delete-btn">
-        🗑
-        </button>
-        `;
-
-        const checkbox = li.querySelector("input");
-
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.completed;
         checkbox.addEventListener("change", () => {
-
             task.completed = checkbox.checked;
-
-            saveTasks();
-
+            save("studenthub_tasks", tasks);
             renderTasks();
-
         });
 
-        li.querySelector(".delete-btn").addEventListener("click", () => {
+        const text = createElement("span", task.completed ? "completed" : "", task.text);
 
+        const deleteBtn = createElement("button", "delete-btn", "🗑");
+        deleteBtn.type = "button";
+        deleteBtn.setAttribute("aria-label", "Delete task");
+        deleteBtn.addEventListener("click", () => {
             tasks = tasks.filter(t => t.id !== task.id);
-
-            saveTasks();
-
+            save("studenthub_tasks", tasks);
             renderTasks();
-
         });
 
+        label.append(checkbox, text);
+        li.append(label, deleteBtn);
         taskList.appendChild(li);
-
     });
 
     updateStats();
-
 }
 
-addTaskBtn.addEventListener("click", () => {
+taskForm.addEventListener("submit", event => {
+    event.preventDefault();
 
     const text = taskInput.value.trim();
-
     if (!text) return;
 
-    tasks.push({
-
-        id: Date.now(),
-
-        text,
-
-        completed: false
-
-    });
-
+    tasks.push({ id: Date.now(), text, completed: false });
     taskInput.value = "";
 
-    saveTasks();
-
+    save("studenthub_tasks", tasks);
     renderTasks();
-
 });
-
 
 
 // ===============================
 // STICKY NOTES
 // ===============================
 
-let notes = JSON.parse(localStorage.getItem("studenthub_notes")) || [];
-
+const noteForm = document.getElementById("noteForm");
 const noteTitle = document.getElementById("noteTitle");
-
 const noteBody = document.getElementById("noteBody");
-
 const addNoteBtn = document.getElementById("addNoteBtn");
-
 const notesContainer = document.getElementById("notesContainer");
 
 let editingId = null;
 
-function saveNotes() {
-
-    localStorage.setItem("studenthub_notes", JSON.stringify(notes));
-
-}
-
 function renderNotes() {
-
     notesContainer.innerHTML = "";
 
     if (notes.length === 0) {
-
-        notesContainer.innerHTML =
-        `<p class="empty-message">No notes yet.</p>`;
-
-        updateStats();
-
-        return;
-
+        notesContainer.appendChild(createElement("p", "empty-message", "No notes yet."));
     }
 
     notes.forEach(note => {
+        const card = createElement("div", "note-card");
+        const buttons = createElement("div", "note-buttons");
 
-        const card = document.createElement("div");
-
-        card.className = "note-card";
-
-        card.innerHTML = `
-
-        <h3>${note.title}</h3>
-
-        <p>${note.body}</p>
-
-        <div class="note-buttons">
-
-        <button class="edit-btn">
-
-        Edit
-
-        </button>
-
-        <button class="delete-btn">
-
-        Delete
-
-        </button>
-
-        </div>
-
-        `;
-
-        card.querySelector(".edit-btn").addEventListener("click", () => {
-
+        const editBtn = createElement("button", "edit-btn", "Edit");
+        editBtn.type = "button";
+        editBtn.addEventListener("click", () => {
             noteTitle.value = note.title;
-
             noteBody.value = note.body;
-
             editingId = note.id;
-
             addNoteBtn.textContent = "Update Note";
-
+            noteTitle.focus();
         });
 
-        card.querySelector(".delete-btn").addEventListener("click", () => {
-
+        const deleteBtn = createElement("button", "delete-btn", "Delete");
+        deleteBtn.type = "button";
+        deleteBtn.addEventListener("click", () => {
             notes = notes.filter(n => n.id !== note.id);
-
-            saveNotes();
-
+            if (editingId === note.id) resetNoteForm();
+            save("studenthub_notes", notes);
             renderNotes();
-
         });
 
+        buttons.append(editBtn, deleteBtn);
+        card.append(
+            createElement("h3", "", note.title),
+            createElement("p", "", note.body),
+            buttons
+        );
         notesContainer.appendChild(card);
-
     });
 
     updateStats();
-
 }
 
-addNoteBtn.addEventListener("click", () => {
+function resetNoteForm() {
+    editingId = null;
+    noteForm.reset();
+    addNoteBtn.textContent = "Create Note";
+}
+
+noteForm.addEventListener("submit", event => {
+    event.preventDefault();
 
     const title = noteTitle.value.trim();
-
     const body = noteBody.value.trim();
-
     if (!title || !body) return;
 
-    if (editingId) {
+    const existing = notes.find(n => n.id === editingId);
 
-        const note = notes.find(n => n.id === editingId);
-
-        note.title = title;
-
-        note.body = body;
-
-        editingId = null;
-
-        addNoteBtn.textContent = "Create Note";
-
+    if (existing) {
+        existing.title = title;
+        existing.body = body;
+    } else {
+        notes.push({ id: Date.now(), title, body });
     }
 
-    else {
-
-        notes.push({
-
-            id: Date.now(),
-
-            title,
-
-            body
-
-        });
-
-    }
-
-    noteTitle.value = "";
-
-    noteBody.value = "";
-
-    saveNotes();
-
+    resetNoteForm();
+    save("studenthub_notes", notes);
     renderNotes();
-
 });
-
 
 
 // ===============================
@@ -504,34 +298,9 @@ addNoteBtn.addEventListener("click", () => {
 // ===============================
 
 renderTasks();
-
 renderNotes();
 
-updateStats();
-
-
-
-
-// ===============================
-// DARK MODE
-// ===============================
-
-const darkModeToggle = document.getElementById("darkModeToggle");
-
-// Load saved theme
-if (localStorage.getItem("theme") === "dark") {
-    document.body.classList.add("dark-mode");
-}
-
-darkModeToggle.addEventListener("click", () => {
-
-    document.body.classList.toggle("dark-mode");
-
-    if (document.body.classList.contains("dark-mode")) {
-        localStorage.setItem("theme", "dark");
-    } else {
-        localStorage.setItem("theme", "light");
-    }
-
-});
-
+console.log(
+    "%c🎓 StudentHub Loaded Successfully!",
+    "color:#4f46e5; font-size:16px; font-weight:bold;"
+);
