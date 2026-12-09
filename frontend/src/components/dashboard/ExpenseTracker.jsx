@@ -340,7 +340,7 @@ function BalanceCard({ label, value, icon, tone, caption, strong }) {
             {value === null ? (
                 <div className="skeleton mt-2 h-8 w-32" />
             ) : (
-                <p key={value} className={"mt-1 truncate font-display text-[1.75rem] leading-tight font-medium tabular-nums transition duration-300 starting:opacity-40 " + (strong ? color : "")}>
+                <p key={value} className={"mt-1 truncate font-display text-[1.75rem] leading-tight font-medium tabular-nums transition duration-300 starting:opacity-40 " + color}>
                     {value}
                 </p>
             )}
