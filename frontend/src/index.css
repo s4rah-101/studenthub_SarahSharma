@@ -30,6 +30,11 @@
     --rule: rgba(35, 32, 28, .05);
     --shadow: 0 1px 0 rgba(35, 32, 28, .04), 0 8px 24px -12px rgba(35, 32, 28, .18);
     --shadow-hover: 0 1px 0 rgba(35, 32, 28, .04), 0 16px 32px -14px rgba(35, 32, 28, .25);
+    --income: #2F7D4F;
+    --income-soft: #DCEBDD;
+    --expense: #C2412F;
+    --expense-soft: #F7DDD6;
+    --danger: #B83A2A;
 }
 
 .dark {
@@ -43,6 +48,11 @@
     --rule: rgba(255, 255, 255, .035);
     --shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 10px 26px -14px rgba(0, 0, 0, .6);
     --shadow-hover: 0 1px 0 rgba(0, 0, 0, .3), 0 18px 34px -14px rgba(0, 0, 0, .7);
+    --income: #74C493;
+    --income-soft: #22362A;
+    --expense: #F2836F;
+    --expense-soft: #432722;
+    --danger: #F2836F;
 }
 
 /* Tailwind tokens point at the variables above, so every
@@ -59,6 +69,11 @@
     --color-line: var(--line);
     --color-accent: var(--accent);
     --color-accent-soft: var(--accent-soft);
+    --color-income: var(--income);
+    --color-income-soft: var(--income-soft);
+    --color-expense: var(--expense);
+    --color-expense-soft: var(--expense-soft);
+    --color-danger: var(--danger);
 
     /* Stationery pastels (same in both themes) */
     --color-butter: #F7E3A1;
@@ -180,6 +195,26 @@
     .nav-link.active::after {
         content: "";
         @apply absolute inset-x-3.5 bottom-[3px] h-0.5 rounded bg-accent max-md:hidden;
+    }
+
+    .field-invalid {
+        @apply border-danger focus:border-danger focus:ring-expense-soft;
+    }
+
+    .field-error {
+        @apply mt-1.5 flex items-center gap-1.5 text-sm font-medium text-danger;
+    }
+
+    .form-alert {
+        @apply flex items-start gap-2.5 rounded-xl border border-danger/30 bg-expense-soft px-4 py-3 text-[.95rem] text-danger;
+    }
+
+    .skeleton {
+        @apply animate-pulse rounded-lg bg-line/70;
+    }
+
+    .card {
+        @apply rounded-[18px] border border-line bg-surface p-[22px] sm:p-[26px];
     }
 
     kbd {

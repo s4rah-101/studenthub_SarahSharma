@@ -2,15 +2,18 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { ToastProvider } from "./components/Toaster";
+import { AuthProvider } from "./context/AuthContext";
 import App from "./App";
 import "./index.css";
 
 createRoot(document.getElementById("root")).render(
     <StrictMode>
         <BrowserRouter>
-            <ToastProvider>
-                <App />
-            </ToastProvider>
+            <AuthProvider>
+                <ToastProvider>
+                    <App />
+                </ToastProvider>
+            </AuthProvider>
         </BrowserRouter>
     </StrictMode>
 );
