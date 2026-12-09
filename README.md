@@ -20,7 +20,8 @@ https://s4rah-101.github.io/studenthub_SarahSharma/
 
 StudentHub is designed to simplify student life by providing a unified platform for managing academic and personal productivity.
 
-The Week 1 version focuses on creating a visually appealing and fully responsive landing page that introduces the StudentHub platform and its core features.
+* **Week 1** – a visually appealing, fully responsive landing page that introduces StudentHub and its core features.
+* **Week 2** – an interactive Student Dashboard (task manager + sticky notes) whose data persists in the browser using `localStorage`.
 
 ---
 
@@ -40,11 +41,19 @@ The Week 1 version focuses on creating a visually appealing and fully responsive
 * Mobile-friendly experience
 * Flexible Grid and Flexbox layouts
 
+### 🗂️ Interactive Student Dashboard (Week 2)
+
+* **Task Manager** – add tasks (button or Enter key), tick them off, delete them
+* **Sticky Notes** – create, edit and delete notes
+* **Live stats** – total tasks, completed tasks and note count update instantly
+* **Persistent data** – tasks and notes are saved in `localStorage`, so they survive page refreshes
+* User input is rendered with `textContent` (never `innerHTML`) so typed HTML can't break the page
+
 ### 🌙 Dark Mode Support
 
-* One-click theme toggle
-* Improved accessibility
-* Enhanced user experience
+* One-click theme toggle that styles the whole page, dashboard included
+* Your theme choice is remembered between visits
+* Improved accessibility and reduced eye strain
 
 ### 📊 Interactive Statistics
 
@@ -77,6 +86,7 @@ The Week 1 version focuses on creating a visually appealing and fully responsive
 
 * Logo
 * Home
+* Dashboard
 * Features
 * About
 * Reviews
@@ -89,6 +99,12 @@ The Week 1 version focuses on creating a visually appealing and fully responsive
 * Product Description
 * Call-to-Action Buttons
 * Dashboard Preview
+
+### Student Dashboard
+
+* Stats cards (tasks, completed, notes)
+* Task Manager
+* Sticky Notes
 
 ### Features Section
 
@@ -153,12 +169,21 @@ The Week 1 version focuses on creating a visually appealing and fully responsive
 studenthub_SarahSharma/
 
 │
-├── index.html
-├── style.css
-├── script.js
-├── README.md
-│
-└── assets/
+├── index.html   # Page structure (landing page + dashboard)
+├── style.css    # Layout, responsive rules and dark mode
+├── script.js    # Theme toggle, animations, task manager, sticky notes
+├── .gitignore
+└── README.md
+```
+
+---
+
+## ▶️ Run Locally
+
+No build step needed: clone the repo and open `index.html` in a browser.
+
+```bash
+git clone https://github.com/s4rah-101/studenthub_SarahSharma.git
 ```
 
 ---
@@ -181,13 +206,13 @@ Dark mode improves accessibility, reduces eye strain, and enhances the overall u
 
 Interactive elements help engage users and create a more dynamic browsing experience.
 
+### Why localStorage?
+
+The dashboard needs to remember tasks and notes without a backend yet. `localStorage` keeps the data in the browser across refreshes; in Week 4 it will be replaced by a Node.js + MongoDB API.
+
 ---
 
 ## 📸 Screenshots
-
-Add screenshots of your landing page here after deployment.
-
-Example:
 
 <img width="2850" height="1464" alt="Website_page1" src="https://github.com/user-attachments/assets/b4ac0411-ee35-4eb0-b8fc-f9ad3990b981" />
 <img width="2848" height="1460" alt="Website_page2" src="https://github.com/user-attachments/assets/cff26209-fb2f-4502-8256-edf9db0a867e" />
@@ -209,6 +234,7 @@ Through this project, I learned:
 * Responsive web design principles
 * CSS Flexbox and Grid layouts
 * JavaScript DOM manipulation
+* Persisting data with `localStorage`
 * Git and GitHub workflows
 * GitHub Pages deployment
 * Modern UI/UX design practices
