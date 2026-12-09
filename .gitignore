@@ -12,3 +12,8 @@ Thumbs.db
 node_modules/
 dist/
 .vercel/
+
+# Secrets (MongoDB connection string etc.)
+.env
+.env.*
+!.env.example
