@@ -1,0 +1,9 @@
+# Demo recordings (upload to Drive/YouTube instead of the repo)
+*.mp4
+*.mov
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.claude/
