@@ -15,6 +15,11 @@ const noteRoutes = require("./routes/notes");
 
 const app = express();
 
+// On Vercel every request arrives through one proxy hop. Trusting it makes
+// req.ip the visitor's real IP, so the login rate limit counts per visitor
+// instead of treating everyone as the same address.
+if (process.env.VERCEL) app.set("trust proxy", 1);
+
 // ----- Security and parsing -----
 app.use(helmet());
 
@@ -52,7 +57,14 @@ app.get("/", (req, res) => {
     });
 });
 
-app.get("/api/health", (req, res) => {
+// Tries to connect first, so a cold serverless start reports the real state
+// instead of "disconnected". Still answers 200 if the database is down.
+app.get("/api/health", async (req, res) => {
+    try {
+        await connectDB();
+    } catch {
+        // reported below as "disconnected"
+    }
     const states = ["disconnected", "connected", "connecting", "disconnecting"];
     res.json({ status: "ok", database: states[mongoose.connection.readyState] || "unknown" });
 });

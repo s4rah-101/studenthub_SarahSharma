@@ -62,3 +62,10 @@ test("GET /api/auth/me needs a valid token (401) and returns the user (200)", as
     assert.equal(res.status, 200);
     assert.equal(res.body.user.name, "Me Test");
 });
+
+test("health check reports the database as connected (200)", async () => {
+    const res = await api().get("/api/health");
+
+    assert.equal(res.status, 200);
+    assert.deepEqual(res.body, { status: "ok", database: "connected" });
+});
