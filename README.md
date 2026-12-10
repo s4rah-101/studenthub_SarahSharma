@@ -11,11 +11,11 @@ A personal project by Sarah Sharma, built to keep my own semester on track.
 ## 🌐 Live Links
 
 | | URL |
+|---|---|
 | **Frontend** (React on Vercel) | [studenthub-one-lemon.vercel.app](https://studenthub-one-lemon.vercel.app) |
 | **Backend API** (Express on Vercel) | [studenthub-api-seven.vercel.app](https://studenthub-api-seven.vercel.app) · [health check](https://studenthub-api-seven.vercel.app/api/health) |
-| **Backend API** (Express on Vercel) | `https://<your-backend>.vercel.app` |
+
 > Opening the backend URL in a browser shows a short JSON description of the API. Both projects redeploy automatically on every push to `main`.
-> Replace both with the real links after deploying (see [Deploying to Vercel](#-deploying-to-vercel)). Opening the backend URL in a browser shows a short JSON description of the API.
 
 ---
 
